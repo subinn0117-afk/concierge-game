@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f1d3d">
+<title>룸바이컨시어지 · 컨시어지를 잡아라!</title>
+<style>
+  :root {
+    --navy-900: #081330;
+    --navy-800: #0f1d3d;
+    --navy-700: #172a55;
+    --navy-600: #22396e;
+    --gold-300: #f3dc9a;
+    --gold-400: #e5c46f;
+    --gold-500: #c9a14a;
+    --gold-600: #a37e2c;
+    --cream: #fbf6ea;
+    --heart: #ef5f7e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    color: var(--cream);
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(229,196,111,.18), transparent 55%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 12px, transparent 12px 24px),
+      var(--navy-800);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  .app {
+    position: relative;
+    max-width: 480px;
+    height: 100dvh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding: calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .screen { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  .screen.active { display: flex; }
+
+  /* ---------- Common ---------- */
+  .brand {
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: .35em;
+    color: var(--gold-400);
+    font-weight: 600;
+  }
+  .brand::before, .brand::after { content: "✦"; margin: 0 .6em; font-size: 9px; vertical-align: 2px; }
+  h1 {
+    font-size: clamp(26px, 8vw, 34px);
+    text-align: center;
+    line-height: 1.25;
+    margin-top: 10px;
+    color: var(--gold-300);
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+  .btn {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 999px;
+    padding: 17px 20px;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--navy-900);
+    background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
+    box-shadow: 0 6px 0 var(--gold-600), 0 10px 24px rgba(0,0,0,.35);
+    cursor: pointer;
+    transition: transform .08s, box-shadow .08s;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--gold-600), 0 4px 12px rgba(0,0,0,.35); }
+  .center-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+  .hero-char { width: 46vw; max-width: 200px; animation: float 2.4s ease-in-out infinite; filter: drop-shadow(0 12px 18px rgba(0,0,0,.4)); }
+  @keyframes float { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-12px) rotate(3deg); } }
+  .rules {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(229,196,111,.35);
+    border-radius: 16px;
+    padding: 14px 18px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #dfe4f2;
+  }
+  .rules b { color: var(--gold-300); }
+
+  /* ---------- HUD ---------- */
+  .hud { display: flex; gap: 10px; margin-top: 12px; }
+  .stat {
+    flex: 1;
+    background: var(--navy-900);
+    border: 2px solid var(--gold-500);
+    border-radius: 14px;
+    padding: 8px 12px;
+    text-align: center;
+  }
+  .stat .label { font-size: 12px; color: var(--gold-400); letter-spacing: .1em; }
+  .stat .value { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .stat.urgent .value { color: #ff8a8a; animation: pulse .5s ease-in-out infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.12); } }
+  .timebar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); margin-top: 10px; overflow: hidden; }
+  .timebar > i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--gold-500), var(--gold-300)); transform-origin: left; }
+
+  /* ---------- Board (hotel corridor) ---------- */
+  .board-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; position: relative; }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 12px;
+    width: 100%;
+    max-height: 100%;
+    aspect-ratio: 3 / 4.25;
+    padding: 16px 14px;
+    border-radius: 18px;
+    background:
+      linear-gradient(180deg, rgba(229,196,111,.08), transparent 40%),
+      var(--navy-700);
+    box-shadow: inset 0 0 0 2px rgba(229,196,111,.25), 0 16px 40px rgba(0,0,0,.35);
+  }
+  .hole { position: relative; touch-action: manipulation; cursor: pointer; }
+  .plate {
+    position: absolute; top: -2px; left: 50%; transform: translate(-50%, -50%);
+    z-index: 5;
+    background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
+    color: var(--navy-900);
+    font-size: 10px; font-weight: 800; letter-spacing: .08em;
+    padding: 2px 7px; border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.4);
+  }
+  .frame {
+    position: absolute; inset: 0;
+    border: 4px solid var(--gold-500);
+    border-bottom-width: 0;
+    border-radius: 10px 10px 2px 2px;
+    overflow: hidden;
+    perspective: 380px;
+    background: radial-gradient(ellipse at 50% 30%, #5a4626 0%, #2a2116 55%, #120e0a 100%);
+    box-shadow: 0 0 0 2px var(--gold-600), inset 0 6px 14px rgba(0,0,0,.6);
+  }
+  .frame::after { /* floor shadow / threshold */
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; z-index: 4;
+    background: var(--gold-600);
+  }
+  .char {
+    position: absolute; left: 6%; right: 6%; bottom: -4%;
+    z-index: 1;
+    transform: translateY(110%);
+    transition: transform .16s cubic-bezier(.3,1.4,.6,1);
+    pointer-events: none;
+  }
+  .char svg { width: 100%; height: auto; display: block; }
+  .hole.up .char { transform: translateY(0); }
+  .hole.hit .char { transform: translateY(8%) scale(.9, .8); transition: transform .1s; }
+  .face-hit { display: none; }
+  .hole.hit .face-normal { display: none; }
+  .hole.hit .face-hit { display: inline; }
+
+  .door {
+    position: absolute; inset: 0; z-index: 3;
+    transform-origin: left center;
+    transition: transform .2s ease-out;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.25), transparent 12%, transparent 88%, rgba(0,0,0,.2)),
+      linear-gradient(180deg, var(--navy-600), var(--navy-800));
+  }
+  .door::before { /* recessed panels */
+    content: ""; position: absolute; left: 14%; right: 14%; top: 10%; bottom: 10%;
+    border: 2px solid rgba(229,196,111,.45);
+    border-radius: 4px;
+    background:
+      linear-gradient(180deg, transparent 47%, rgba(229,196,111,.45) 47%, rgba(229,196,111,.45) calc(47% + 2px), transparent calc(47% + 2px));
+  }
+  .door::after { /* knob */
+    content: ""; position: absolute; right: 8%; top: 52%;
+    width: 9%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--gold-300), var(--gold-600));
+    box-shadow: 0 1px 2px rgba(0,0,0,.5);
+  }
+  .hole.up .door { transform: rotateY(-82deg); }
+
+  .pop {
+    position: absolute; left: 50%; top: 20%; z-index: 6;
+    font-size: 22px; font-weight: 900; color: var(--gold-300);
+    text-shadow: 0 2px 0 var(--navy-900), 0 0 10px rgba(229,196,111,.8);
+    pointer-events: none;
+    animation: popUp .6s ease-out forwards;
+  }
+  @keyframes popUp {
+    from { transform: translate(-50%, 0) scale(.6); opacity: 1; }
+    to   { transform: translate(-50%, -60px) scale(1.2); opacity: 0; }
+  }
+  .sparkle { position: absolute; z-index: 6; pointer-events: none; font-size: 16px; animation: spark .5s ease-out forwards; }
+  @keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(.4); opacity: 0; } }
+
+  .countdown {
+    position: absolute; inset: 0; z-index: 10;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(8,19,48,.55);
+    border-radius: 18px;
+    font-size: 96px; font-weight: 900; color: var(--gold-300);
+    text-shadow: 0 6px 0 var(--gold-600);
+  }
+  .countdown.show { display: flex; }
+  .countdown span { animation: cd .9s ease-out; }
+  @keyframes cd { from { transform: scale(1.8); opacity: 0; } 30% { transform: scale(1); opacity: 1; } }
+
+  /* ---------- Result ---------- */
+  .final-score { font-size: 15px; color: #cfd6ea; }
+  .final-score strong { display: block; font-size: 64px; line-height: 1.05; color: var(--gold-300); font-weight: 900; font-variant-numeric: tabular-nums; }
+  .msg { font-size: 16px; line-height: 1.6; color: #dfe4f2; }
+  .msg b { color: var(--gold-300); }
+
+  .coupon {
+    position: relative;
+    width: 100%;
+    background: linear-gradient(135deg, #fff8e4, #f3dc9a 60%, #e5c46f);
+    color: var(--navy-900);
+    border-radius: 18px;
+    padding: 22px 20px 18px;
+    box-shadow: 0 14px 30px rgba(0,0,0,.4);
+    animation: couponIn .6s cubic-bezier(.2,1.4,.5,1);
+  }
+  @keyframes couponIn { from { transform: scale(.6) rotate(-6deg); opacity: 0; } }
+  .coupon::before, .coupon::after { /* ticket notches */
+    content: ""; position: absolute; top: 62%; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--navy-800);
+  }
+  .coupon::before { left: -11px; }
+  .coupon::after { right: -11px; }
+  .coupon .c-brand { font-size: 11px; letter-spacing: .3em; font-weight: 700; color: var(--gold-600); }
+  .coupon .c-title { font-size: 19px; font-weight: 800; margin-top: 6px; line-height: 1.35; }
+  .coupon .c-off { font-size: 54px; font-weight: 900; line-height: 1; margin: 8px 0 4px; color: var(--navy-700); }
+  .coupon .c-off small { font-size: 22px; }
+  .coupon .c-line { border-top: 2px dashed rgba(15,29,61,.3); margin: 14px 0 10px; }
+  .coupon .c-note { font-size: 12px; color: #5b5030; }
+  .coupon .c-badge {
+    display: inline-block; margin-top: 6px;
+    font-size: 12px; font-weight: 800;
+    background: var(--navy-800); color: var(--gold-300);
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .sad-char { width: 38vw; max-width: 160px; filter: grayscale(.25) drop-shadow(0 10px 14px rgba(0,0,0,.4)); animation: droop 2.6s ease-in-out infinite; }
+  @keyframes droop { 0%,100% { transform: rotate(-6deg) translateY(4px); } 50% { transform: rotate(4deg) translateY(10px); } }
+  .result-actions { width: 100%; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 시작 화면 -->
+  <section class="screen active" id="screen-start">
+    <div class="brand">ROOM BY CONCIERGE</div>
+    <h1>컨시어지를 잡아라!</h1>
+    <div class="center-col">
+      <div class="hero-char" id="heroChar"></div>
+      <div class="rules">
+        객실 문이 열리면 튀어나오는<br>
+        <b>하트 풍선 컨시어지</b>를 터치하세요!<br>
+        제한 시간 <b>30초</b> · <b>20점 이상</b>이면 쿠폰 🎁
+      </div>
+    </div>
+    <button class="btn" id="startBtn">게임 시작</button>
+  </section>
+
+  <!-- 게임 화면 -->
+  <section class="screen" id="screen-game">
+    <div class="brand">ROOM BY CONCIERGE</div>
+    <div class="hud">
+      <div class="stat"><div class="label">점수</div><div class="value" id="score">0</div></div>
+      <div class="stat" id="timeStat"><div class="label">남은 시간</div><div class="value" id="time">30</div></div>
+    </div>
+    <div class="timebar"><i id="timebar"></i></div>
+    <div class="board-wrap">
+      <div class="board" id="board"></div>
+      <div class="countdown" id="countdown"></div>
+    </div>
+  </section>
+
+  <!-- 성공 화면 -->
+  <section class="screen" id="screen-win">
+    <div class="brand">ROOM BY CONCIERGE</div>
+    <h1>축하드립니다! 🎉</h1>
+    <div class="center-col">
+      <div class="final-score">최종 점수<strong id="winScore">0</strong></div>
+      <div class="coupon">
+        <div class="c-brand">ROOM BY CONCIERGE</div>
+        <div class="c-title">디럭스 애니버서리 패키지</div>
+        <div class="c-off">10<small>% 할인</small></div>
+        <div class="c-line"></div>
+        <div class="c-note">이 쿠폰은 실제로 사용할 수 없습니다.</div>
+        <div class="c-badge">수업용 가상 쿠폰</div>
+      </div>
+    </div>
+    <div class="result-actions"><button class="btn retry">다시 하기</button></div>
+  </section>
+
+  <!-- 실패 화면 -->
+  <section class="screen" id="screen-lose">
+    <div class="brand">ROOM BY CONCIERGE</div>
+    <h1>아쉬워요! 😢</h1>
+    <div class="center-col">
+      <div class="sad-char" id="sadChar"></div>
+      <div class="final-score">최종 점수<strong id="loseScore">0</strong></div>
+      <div class="msg">조금만 더 빨랐다면…!<br><b id="needMore">0점</b>만 더 모으면 쿠폰을 받을 수 있어요.</div>
+    </div>
+    <div class="result-actions"><button class="btn retry">다시 하기</button></div>
+  </section>
+
+</div>
+
+<script>
+(() => {
+  const GAME_TIME = 30;      // 초
+  const GOAL = 20;           // 쿠폰 기준 점수
+  const HOLES = 9;
+
+  // ---------- 캐릭터: 금색 나비넥타이를 맨 하트 풍선 컨시어지 (SVG) ----------
+  let uid = 0;
+  function charSVG() {
+    const id = 'c' + (uid++);
+    return `
+<svg viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg" aria-label="하트 풍선 컨시어지">
+  <defs>
+    <radialGradient id="${id}h" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#ff9fb3"/>
+      <stop offset=".55" stop-color="#ef5f7e"/>
+      <stop offset="1" stop-color="#c93a5c"/>
+    </radialGradient>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7e3a6"/>
+      <stop offset="1" stop-color="#c9a14a"/>
+    </linearGradient>
+  </defs>
+  <!-- 풍선 줄 -->
+  <path d="M50 96 q-6 8 0 14 q6 6 0 14" fill="none" stroke="#e5c46f" stroke-width="1.8"/>
+  <!-- 풍선 매듭 -->
+  <path d="M46 97 L54 97 L50 91 Z" fill="#c93a5c"/>
+  <!-- 하트 몸통 -->
+  <path d="M50 93 C22 74 5 57 5 37 C5 21 17 10 31 10 C40 10 46 15 50 22 C54 15 60 10 69 10 C83 10 95 21 95 37 C95 57 78 74 50 93 Z"
+        fill="url(#${id}h)" stroke="#a82a49" stroke-width="1.5"/>
+  <!-- 하이라이트 -->
+  <ellipse cx="25" cy="27" rx="8" ry="5" fill="#fff" opacity=".55" transform="rotate(-30 25 27)"/>
+  <!-- 컨시어지 모자 -->
+  <g transform="rotate(14 72 12)">
+    <rect x="60" y="2" width="24" height="12" rx="2" fill="#0f1d3d"/>
+    <rect x="60" y="9" width="24" height="3" fill="url(#${id}g)"/>
+    <rect x="57" y="13" width="30" height="3.5" rx="1.5" fill="#081330"/>
+  </g>
+  <!-- 얼굴 (기본) -->
+  <g class="face-normal">
+    <ellipse cx="37" cy="44" rx="4.2" ry="5.2" fill="#1b1430"/>
+    <ellipse cx="63" cy="44" rx="4.2" ry="5.2" fill="#1b1430"/>
+    <circle cx="38.5" cy="42" r="1.5" fill="#fff"/>
+    <circle cx="64.5" cy="42" r="1.5" fill="#fff"/>
+    <path d="M42 54 Q50 62 58 54" fill="none" stroke="#1b1430" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+  <!-- 얼굴 (잡혔을 때) -->
+  <g class="face-hit">
+    <path d="M32 40 L40 44 L32 48" fill="none" stroke="#1b1430" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M68 40 L60 44 L68 48" fill="none" stroke="#1b1430" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="57" rx="5" ry="4.5" fill="#1b1430"/>
+  </g>
+  <!-- 볼터치 -->
+  <ellipse cx="27" cy="53" rx="5.5" ry="3.2" fill="#ffb3c4" opacity=".85"/>
+  <ellipse cx="73" cy="53" rx="5.5" ry="3.2" fill="#ffb3c4" opacity=".85"/>
+  <!-- 금색 나비넥타이 -->
+  <g>
+    <path d="M50 72 L33 63 Q30 72 33 81 Z" fill="url(#${id}g)" stroke="#a37e2c" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M50 72 L67 63 Q70 72 67 81 Z" fill="url(#${id}g)" stroke="#a37e2c" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M37 67 L45 71 M37 77 L45 73 M63 67 L55 71 M63 77 L55 73" stroke="#a37e2c" stroke-width="1" opacity=".7"/>
+    <rect x="45" y="67" width="10" height="10" rx="3" fill="#e5c46f" stroke="#a37e2c" stroke-width="1.2"/>
+  </g>
+</svg>`;
+  }
+
+  document.getElementById('heroChar').innerHTML = charSVG();
+  document.getElementById('sadChar').innerHTML = charSVG();
+
+  // ---------- 보드 생성 ----------
+  const board = document.getElementById('board');
+  const holes = [];
+  for (let i = 0; i < HOLES; i++) {
+    const roomNo = (7 - Math.floor(i / 3)) * 100 + (i % 3) + 1; // 701~503 층별 객실 번호
+    const hole = document.createElement('div');
+    hole.className = 'hole';
+    hole.innerHTML = `
+      <div class="plate">${roomNo}</div>
+      <div class="frame">
+        <div class="char">${charSVG()}</div>
+        <div class="door"></div>
+      </div>`;
+    hole.addEventListener('pointerdown', e => { e.preventDefault(); whack(i); });
+    board.appendChild(hole);
+    holes.push({ el: hole, up: false, hit: false, timer: null });
+  }
+
+  // ---------- 상태 ----------
+  const $ = id => document.getElementById(id);
+  const scoreEl = $('score'), timeEl = $('time'), timeStat = $('timeStat'), timebar = $('timebar');
+  let score = 0, playing = false, startAt = 0, rafId = 0, spawnTimer = 0, cdTimer = 0;
+
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  }
+
+  function resetBoard() {
+    holes.forEach(h => {
+      clearTimeout(h.timer);
+      h.up = false; h.hit = false;
+      h.el.classList.remove('up', 'hit');
+    });
+  }
+
+  function startGame() {
+    score = 0;
+    scoreEl.textContent = '0';
+    timeEl.textContent = GAME_TIME;
+    timeStat.classList.remove('urgent');
+    timebar.style.transform = 'scaleX(1)';
+    resetBoard();
+    show('screen-game');
+
+    // 3-2-1 카운트다운
+    const cd = $('countdown');
+    let n = 3;
+    cd.classList.add('show');
+    const tick = () => {
+      if (n === 0) {
+        cd.classList.remove('show');
+        cd.innerHTML = '';
+        beginPlay();
+        return;
+      }
+      cd.innerHTML = `<span>${n}</span>`;
+      n--;
+      cdTimer = setTimeout(tick, 700);
+    };
+    tick();
+  }
+
+  function beginPlay() {
+    playing = true;
+    startAt = performance.now();
+    loop();
+    scheduleSpawn();
+  }
+
+  function loop() {
+    const elapsed = (performance.now() - startAt) / 1000;
+    const left = Math.max(0, GAME_TIME - elapsed);
+    timeEl.textContent = Math.ceil(left);
+    timebar.style.transform = `scaleX(${left / GAME_TIME})`;
+    timeStat.classList.toggle('urgent', left <= 5);
+    if (left <= 0) { endGame(); return; }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  // 시간이 지날수록 빨라짐
+  function progress() { return Math.min(1, (performance.now() - startAt) / 1000 / GAME_TIME); }
+
+  function scheduleSpawn() {
+    if (!playing) return;
+    const p = progress();
+    const delay = 820 - 420 * p + Math.random() * 200;    // 820ms → 400ms
+    spawnTimer = setTimeout(() => {
+      spawn();
+      if (p > 0.45 && Math.random() < 0.35) spawn();       // 후반엔 동시에 두 명
+      scheduleSpawn();
+    }, delay);
+  }
+
+  function spawn() {
+    if (!playing) return;
+    const free = holes.map((h, i) => i).filter(i => !holes[i].up);
+    if (!free.length) return;
+    const i = free[Math.floor(Math.random() * free.length)];
+    const h = holes[i];
+    h.up = true; h.hit = false;
+    h.el.classList.add('up');
+    const stay = 1100 - 450 * progress() + Math.random() * 250;  // 1100ms → 650ms
+    h.timer = setTimeout(() => hide(i), stay);
+  }
+
+  function hide(i) {
+    const h = holes[i];
+    clearTimeout(h.timer);
+    h.up = false; h.hit = false;
+    h.el.classList.remove('up', 'hit');
+  }
+
+  function whack(i) {
+    const h = holes[i];
+    if (!playing || !h.up || h.hit) return;
+    h.hit = true;
+    clearTimeout(h.timer);
+    h.el.classList.add('hit');
+    score++;
+    scoreEl.textContent = score;
+    if (navigator.vibrate) navigator.vibrate(25);
+    effect(h.el);
+    h.timer = setTimeout(() => hide(i), 260);
+  }
+
+  function effect(el) {
+    const pop = document.createElement('div');
+    pop.className = 'pop';
+    pop.textContent = '+1';
+    el.appendChild(pop);
+    setTimeout(() => pop.remove(), 650);
+    const icons = ['✨', '💛', '⭐'];
+    for (let k = 0; k < 4; k++) {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.textContent = icons[k % icons.length];
+      const ang = (Math.PI * 2 * k) / 4 + Math.random();
+      s.style.left = '40%'; s.style.top = '40%';
+      s.style.setProperty('--dx', Math.cos(ang) * 40 + 'px');
+      s.style.setProperty('--dy', Math.sin(ang) * 40 + 'px');
+      el.appendChild(s);
+      setTimeout(() => s.remove(), 520);
+    }
+  }
+
+  function endGame() {
+    playing = false;
+    cancelAnimationFrame(rafId);
+    clearTimeout(spawnTimer);
+    timeEl.textContent = '0';
+    timebar.style.transform = 'scaleX(0)';
+    resetBoard();
+    setTimeout(() => {
+      if (score >= GOAL) {
+        $('winScore').textContent = score;
+        show('screen-win');
+      } else {
+        $('loseScore').textContent = score;
+        $('needMore').textContent = (GOAL - score) + '점';
+        show('screen-lose');
+      }
+    }, 450);
+  }
+
+  $('startBtn').addEventListener('click', startGame);
+  document.querySelectorAll('.retry').forEach(b => b.addEventListener('click', () => {
+    clearTimeout(cdTimer);
+    startGame();
+  }));
+
+  // 더블탭 확대 방지 (iOS)
+  let lastTouch = 0;
+  document.addEventListener('touchend', e => {
+    const now = Date.now();
+    if (now - lastTouch < 300) e.preventDefault();
+    lastTouch = now;
+  }, { passive: false });
+})();
+</script>
+</body>
+</html>
