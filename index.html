@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1d3d">
-<title>룸바이컨시어지 · 컨시어지를 잡아라!</title>
+<title>룸바이컨시어지 · VIP 객실을 완성하라!</title>
 <style>
   :root {
     --navy-900: #081330;
@@ -16,22 +16,30 @@
     --gold-500: #c9a14a;
     --gold-600: #a37e2c;
     --cream: #fbf6ea;
-    --heart: #ef5f7e;
+    --rose: #e0405e;
+    --mint: #5fd3b5;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif;
     color: var(--cream);
-    background:
+    background-color: var(--navy-800);
+    background-image:
       radial-gradient(ellipse at 50% -10%, rgba(229,196,111,.18), transparent 55%),
-      repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 12px, transparent 12px 24px),
-      var(--navy-800);
+      repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 12px, transparent 12px 24px);
+    transition: background-color .8s ease;
     overflow: hidden;
+    overscroll-behavior: none;
     user-select: none;
     -webkit-user-select: none;
     touch-action: manipulation;
   }
+  /* 층별 배경색 */
+  body.stage-1 { background-color: #251d55; }
+  body.stage-2 { background-color: #3b1430; }
+  body.turndown { background-color: #04060d; }
+
   .app {
     position: relative;
     max-width: 480px;
@@ -39,27 +47,29 @@
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    padding: calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+    padding: calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
   }
   .screen { display: none; flex: 1; flex-direction: column; min-height: 0; }
   .screen.active { display: flex; }
+  .screen.scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; margin: 0 -14px; padding: 0 14px; }
 
-  /* ---------- Common ---------- */
+  /* ---------- 공통 ---------- */
   .brand {
     text-align: center;
-    font-size: 12px;
+    font-size: 11px;
     letter-spacing: .35em;
     color: var(--gold-400);
-    font-weight: 600;
+    font-weight: 700;
+    min-height: 34px;
+    display: flex; align-items: center; justify-content: center;
   }
-  .brand::before, .brand::after { content: "✦"; margin: 0 .6em; font-size: 9px; vertical-align: 2px; }
+  .brand::before, .brand::after { content: "✦"; margin: 0 .6em; font-size: 9px; }
   h1 {
-    font-size: clamp(26px, 8vw, 34px);
+    font-size: clamp(25px, 7.5vw, 32px);
     text-align: center;
     line-height: 1.25;
-    margin-top: 10px;
     color: var(--gold-300);
-    font-weight: 800;
+    font-weight: 900;
     letter-spacing: -.02em;
   }
   .btn {
@@ -67,10 +77,12 @@
     width: 100%;
     border: 0;
     border-radius: 999px;
-    padding: 17px 20px;
+    padding: 16px 20px;
     font: inherit;
     font-size: 18px;
     font-weight: 800;
+    text-align: center;
+    text-decoration: none;
     color: var(--navy-900);
     background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
     box-shadow: 0 6px 0 var(--gold-600), 0 10px 24px rgba(0,0,0,.35);
@@ -78,82 +90,255 @@
     transition: transform .08s, box-shadow .08s;
   }
   .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--gold-600), 0 4px 12px rgba(0,0,0,.35); }
-  .center-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
-  .hero-char { width: 46vw; max-width: 200px; animation: float 2.4s ease-in-out infinite; filter: drop-shadow(0 12px 18px rgba(0,0,0,.4)); }
-  @keyframes float { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-12px) rotate(3deg); } }
-  .rules {
-    background: rgba(255,255,255,.05);
-    border: 1px solid rgba(229,196,111,.35);
-    border-radius: 16px;
-    padding: 14px 18px;
-    font-size: 15px;
-    line-height: 1.7;
-    color: #dfe4f2;
+  .btn.outline {
+    background: transparent;
+    color: var(--gold-300);
+    border: 2px solid var(--gold-500);
+    box-shadow: none;
+    font-size: 16px;
+    padding: 14px 20px;
   }
-  .rules b { color: var(--gold-300); }
+  .btn.outline:active { transform: translateY(2px); background: rgba(229,196,111,.1); }
+
+  .mute-btn {
+    position: absolute;
+    top: calc(10px + env(safe-area-inset-top)); right: 12px;
+    z-index: 30;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--gold-500);
+    background: rgba(8,19,48,.85);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mute-btn:active { transform: scale(.92); }
+
+  /* ---------- 시작 화면 ---------- */
+  .start-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 8px 0 14px; }
+  .story {
+    position: relative;
+    background: linear-gradient(135deg, rgba(229,196,111,.18), rgba(229,196,111,.05));
+    border: 1px solid rgba(229,196,111,.5);
+    border-radius: 16px;
+    padding: 14px 16px 14px 64px;
+    font-size: 16px; line-height: 1.5; font-weight: 700;
+  }
+  .story .bell { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 34px; animation: ring 2s ease-in-out infinite; }
+  @keyframes ring { 0%,70%,100% { transform: translateY(-50%) rotate(0); } 75% { transform: translateY(-50%) rotate(-18deg); } 85% { transform: translateY(-50%) rotate(14deg); } 92% { transform: translateY(-50%) rotate(-6deg); } }
+  .story b { color: var(--gold-300); }
+  .story small { display: block; font-size: 13px; font-weight: 500; color: #cfd6ea; margin-top: 4px; }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .legend .item {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 14px;
+    padding: 8px 10px;
+  }
+  .legend .ic { width: 42px; flex: none; }
+  .legend .ic svg { width: 100%; height: auto; display: block; }
+  .legend .nm { font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .legend .pt { font-size: 14px; font-weight: 900; color: var(--gold-300); }
+  .legend .pt.minus { color: #ff8f8f; }
+  .legend .pt.time { color: var(--mint); }
+  .tips { font-size: 13px; line-height: 1.75; color: #cfd6ea; text-align: center; }
+  .tips b { color: var(--gold-300); }
+  .best-line { text-align: center; font-size: 14px; color: var(--gold-400); font-weight: 700; }
 
   /* ---------- HUD ---------- */
-  .hud { display: flex; gap: 10px; margin-top: 12px; }
+  .hud { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 8px; align-items: stretch; }
   .stat {
-    flex: 1;
     background: var(--navy-900);
     border: 2px solid var(--gold-500);
     border-radius: 14px;
-    padding: 8px 12px;
+    padding: 5px 8px;
     text-align: center;
   }
-  .stat .label { font-size: 12px; color: var(--gold-400); letter-spacing: .1em; }
-  .stat .value { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .stat .label { font-size: 11px; color: var(--gold-400); letter-spacing: .08em; }
+  .stat .value { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .stat .value.bump { animation: bump .25s ease-out; }
+  @keyframes bump { 50% { transform: scale(1.3); color: var(--gold-300); } }
   .stat.urgent .value { color: #ff8a8a; animation: pulse .5s ease-in-out infinite alternate; }
   @keyframes pulse { to { transform: scale(1.12); } }
-  .timebar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); margin-top: 10px; overflow: hidden; }
+  .mid { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; text-align: center; }
+  .stage-chip {
+    font-size: 14px; font-weight: 800;
+    background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
+    color: var(--navy-900);
+    padding: 5px 12px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  body.turndown .stage-chip { background: linear-gradient(180deg, #c8b6ff, #7c66d6); color: #fff; }
+  .combo-meter { font-size: 12px; font-weight: 800; color: var(--gold-300); min-height: 16px; white-space: nowrap; }
+  .combo-meter.hot { color: #ffb36b; animation: pulse .4s ease-in-out infinite alternate; }
+  .timebar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); margin-top: 8px; overflow: hidden; }
   .timebar > i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--gold-500), var(--gold-300)); transform-origin: left; }
+  body.turndown .timebar > i { background: linear-gradient(90deg, #7c66d6, #c8b6ff); }
 
-  /* ---------- Board (hotel corridor) ---------- */
-  .board-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; position: relative; }
+  /* ---------- 객실 (꾸며지는 배경) ---------- */
+  .room {
+    position: relative;
+    width: min(100%, calc(21dvh * 16 / 6));
+    aspect-ratio: 16 / 6;
+    margin: 8px auto 0;
+    border-radius: 14px;
+    overflow: hidden;
+    container-type: inline-size;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 2cqw, transparent 2cqw 4cqw),
+      linear-gradient(180deg, #eadcc2, #d4bf98);
+    border: 2px solid rgba(229,196,111,.6);
+    box-shadow: 0 8px 22px rgba(0,0,0,.35);
+    transition: filter .6s, box-shadow .6s;
+    flex: none;
+  }
+  .room.complete { box-shadow: 0 0 0 2px var(--gold-400), 0 0 26px rgba(229,196,111,.7); }
+  body.turndown #gameRoom { filter: brightness(.55) saturate(1.1); }
+  .room > div { position: absolute; }
+  .room .floor { left: 0; right: 0; bottom: 0; height: 20%; background: repeating-linear-gradient(90deg, #1d2b55 0 3cqw, #22325f 3cqw 6cqw); border-top: .4cqw solid var(--gold-600); }
+  .room .headboard {
+    left: 31%; width: 38%; top: 31%; height: 40%;
+    border: .5cqw solid var(--gold-500);
+    border-bottom: 0;
+    border-radius: 3cqw 3cqw 0 0;
+    background:
+      radial-gradient(circle, rgba(229,196,111,.55) .35cqw, transparent .45cqw) 0 0 / 3cqw 3cqw,
+      linear-gradient(180deg, var(--navy-600), var(--navy-800));
+  }
+  .room .bed { left: 27%; width: 46%; top: 56%; height: 32%; border-radius: 1cqw 1cqw .6cqw .6cqw; background: linear-gradient(180deg, #ffffff, #e9e2d3); box-shadow: 0 .6cqw 1cqw rgba(0,0,0,.25); }
+  .room .bed::after { content: ""; position: absolute; left: 0; right: 0; top: 52%; height: 20%; background: linear-gradient(180deg, var(--gold-400), var(--gold-600)); }
+  .room .pillow { top: 51%; width: 12%; height: 9%; border-radius: 1.4cqw; background: #fff; box-shadow: 0 .3cqw .6cqw rgba(0,0,0,.2); }
+  .room .pillow.l { left: 35%; } .room .pillow.r { left: 53%; }
+  .room .stand { top: 61%; width: 9%; height: 27%; border-radius: .6cqw; background: linear-gradient(180deg, #7a5536, #4f3520); box-shadow: inset 0 .5cqw 0 rgba(255,255,255,.12); }
+  .room .stand::after { content: ""; position: absolute; left: 40%; width: 20%; top: 40%; height: .5cqw; background: var(--gold-400); border-radius: 1px; }
+  .room .stand.l { left: 16%; } .room .stand.r { left: 75%; }
+
+  .room .deco { position: absolute; }
+  .deco { opacity: 0; transform: scale(.2); transition: opacity .3s, transform .45s cubic-bezier(.3,1.7,.5,1); }
+  .deco.on { opacity: 1; transform: none; }
+  .bob { animation: bob 3s ease-in-out infinite; }
+  .bob.d2 { animation-delay: -1s; } .bob.d3 { animation-delay: -2s; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-1.2cqw) rotate(3deg); } }
+  .balloon { position: relative; width: 4.6cqw; height: 5.6cqw; border-radius: 50% 50% 48% 48%; }
+  .balloon::after { content: ""; position: absolute; top: 100%; left: 50%; width: 1px; height: 7cqw; background: rgba(90,70,40,.6); }
+  .balloon.gold { background: radial-gradient(circle at 35% 30%, #fff3c8, #e5c46f 50%, #a37e2c); }
+  .balloon.pink { background: radial-gradient(circle at 35% 30%, #ffd0db, #ef5f7e 55%, #b82e50); }
+  .balloon.navy { background: radial-gradient(circle at 35% 30%, #7d93cc, #22396e 55%, #0f1d3d); }
+  .hb { width: 6.5cqw; position: relative; }
+  .hb svg { width: 100%; display: block; }
+  .bl-1 { left: 3%; top: 6%; }
+  .bl-2 { right: 3%; top: 4%; }
+  .bl-3 { left: 9%; top: 14%; display: flex; gap: .4cqw; }
+  .bl-4 { right: 10%; top: 13%; display: flex; gap: .4cqw; }
+  .garland { left: 24%; top: 3%; width: 52%; height: 13%; display: flex; justify-content: space-between; border-top: .3cqw solid var(--gold-600); }
+  .garland i { width: 8%; height: 100%; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .garland i:nth-child(3n+1) { background: var(--gold-500); }
+  .garland i:nth-child(3n+2) { background: var(--navy-600); }
+  .garland i:nth-child(3n) { background: #ef5f7e; }
+  .banner {
+    left: 30%; width: 40%; top: 18%;
+    text-align: center;
+    font-size: 2.3cqw; font-weight: 900; letter-spacing: .12em;
+    color: var(--navy-800);
+    background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
+    padding: .7cqw 0;
+    border-radius: .4cqw;
+    box-shadow: 0 .4cqw .8cqw rgba(0,0,0,.25);
+    white-space: nowrap;
+  }
+  .candle { position: relative; width: 2.1cqw; height: 3.6cqw; border-radius: .4cqw; background: linear-gradient(90deg, #f3ead6, #fffaf0 40%, #e1d5bb); }
+  .candle::before {
+    content: ""; position: absolute; left: 50%; top: -2.2cqw;
+    width: 1.2cqw; height: 2cqw; margin-left: -.6cqw;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: radial-gradient(ellipse at 50% 70%, #fffbe0, #ffc14d 55%, rgba(255,140,0,.2) 80%);
+    box-shadow: 0 0 1.6cqw .8cqw rgba(255,190,80,.55);
+    animation: flicker .18s ease-in-out infinite alternate;
+  }
+  .candle.sm { transform: scale(.75); transform-origin: bottom; }
+  @keyframes flicker { from { transform: scale(1) rotate(-2deg); opacity: .9; } to { transform: scale(1.08, .95) rotate(2deg); opacity: 1; } }
+  .cdl-l { left: 19.5%; top: 51.5%; }
+  .cdl-r { left: 78.5%; top: 51.5%; }
+  .cdl-floor { left: 1.5%; right: 1.5%; bottom: 2.5%; display: flex; justify-content: space-between; }
+  .cdl-floor > span { display: flex; gap: .3cqw; align-items: flex-end; }
+  .petal-box > i {
+    position: absolute; width: 1.9cqw; height: 1.3cqw;
+    border-radius: 60% 10% 60% 10%;
+    background: radial-gradient(circle at 30% 30%, #ff7d96, #c81d43);
+    box-shadow: 0 .15cqw .2cqw rgba(0,0,0,.2);
+  }
+  .petals-bed { left: 28%; top: 60%; width: 44%; height: 26%; }
+  .petals-heart { left: 42%; top: 57%; width: 16%; height: 30%; }
+  .petals-floor { left: 20%; bottom: 1%; width: 60%; height: 16%; }
+  .champ { left: 86.5%; top: 55%; font-size: 4.6cqw; line-height: 1; }
+  .sparkles { inset: 0; pointer-events: none; }
+  .sparkles i { position: absolute; font-size: 2.6cqw; font-style: normal; animation: twinkle 1.6s ease-in-out infinite; }
+  @keyframes twinkle { 0%,100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
+  .room-toast {
+    left: 50% !important; bottom: 4%;
+    transform: translateX(-50%) translateY(10px);
+    background: rgba(8,19,48,.88);
+    color: var(--gold-300);
+    font-size: 12px; font-weight: 800;
+    padding: 5px 12px; border-radius: 999px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity .25s, transform .25s;
+    z-index: 5;
+  }
+  .room-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .room-progress { position: absolute; right: 2%; bottom: 3%; font-size: 10px; font-weight: 800; color: var(--gold-300); background: rgba(8,19,48,.75); padding: 2px 6px; border-radius: 6px; z-index: 4; }
+
+  /* ---------- 객실 문 보드 ---------- */
+  .board-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; position: relative; margin-top: 10px; }
   .board {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 14px 12px;
-    width: 100%;
-    max-height: 100%;
-    aspect-ratio: 3 / 4.25;
-    padding: 16px 14px;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 7% 5%;
+    padding: 6% 5% 4%;
     border-radius: 18px;
-    background:
-      linear-gradient(180deg, rgba(229,196,111,.08), transparent 40%),
-      var(--navy-700);
+    background: linear-gradient(180deg, rgba(229,196,111,.1), transparent 40%), rgba(23,42,85,.85);
     box-shadow: inset 0 0 0 2px rgba(229,196,111,.25), 0 16px 40px rgba(0,0,0,.35);
+    touch-action: manipulation;
+    transition: box-shadow .6s;
   }
-  .hole { position: relative; touch-action: manipulation; cursor: pointer; }
+  body.turndown .board { box-shadow: inset 0 0 0 2px rgba(200,182,255,.4), 0 0 40px rgba(124,102,214,.35); background: rgba(10,12,30,.92); }
+  .board.shake { animation: shake .3s; }
+  @keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+  .hole { position: relative; cursor: pointer; }
   .plate {
     position: absolute; top: -2px; left: 50%; transform: translate(-50%, -50%);
     z-index: 5;
     background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
     color: var(--navy-900);
-    font-size: 10px; font-weight: 800; letter-spacing: .08em;
-    padding: 2px 7px; border-radius: 4px;
+    font-size: 10px; font-weight: 800; letter-spacing: .06em;
+    padding: 1px 6px; border-radius: 4px;
     box-shadow: 0 2px 4px rgba(0,0,0,.4);
+    pointer-events: none;
   }
   .frame {
     position: absolute; inset: 0;
-    border: 4px solid var(--gold-500);
+    border: 3px solid var(--gold-500);
     border-bottom-width: 0;
-    border-radius: 10px 10px 2px 2px;
+    border-radius: 9px 9px 2px 2px;
     overflow: hidden;
     perspective: 380px;
     background: radial-gradient(ellipse at 50% 30%, #5a4626 0%, #2a2116 55%, #120e0a 100%);
     box-shadow: 0 0 0 2px var(--gold-600), inset 0 6px 14px rgba(0,0,0,.6);
+    transition: box-shadow .2s;
   }
-  .frame::after { /* floor shadow / threshold */
-    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; z-index: 4;
-    background: var(--gold-600);
-  }
+  body.turndown .frame { box-shadow: 0 0 0 2px var(--gold-600), 0 0 14px rgba(255,190,90,.35), inset 0 6px 14px rgba(0,0,0,.6); }
+  .hole.up.t-vip .frame { box-shadow: 0 0 0 2px var(--gold-300), 0 0 18px 4px rgba(243,220,154,.85); }
+  .hole.up.t-bad .frame { box-shadow: 0 0 0 2px #ff6b6b, 0 0 14px 3px rgba(255,80,80,.6); }
+  .hole.up.t-cart .frame { box-shadow: 0 0 0 2px var(--mint), 0 0 14px 3px rgba(95,211,181,.6); }
+  .frame::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; z-index: 4; background: var(--gold-600); }
   .char {
-    position: absolute; left: 6%; right: 6%; bottom: -4%;
+    position: absolute; left: 5%; right: 5%; bottom: -4%;
     z-index: 1;
     transform: translateY(110%);
-    transition: transform .16s cubic-bezier(.3,1.4,.6,1);
+    transition: transform .15s cubic-bezier(.3,1.4,.6,1);
     pointer-events: none;
   }
   .char svg { width: 100%; height: auto; display: block; }
@@ -162,112 +347,139 @@
   .face-hit { display: none; }
   .hole.hit .face-normal { display: none; }
   .hole.hit .face-hit { display: inline; }
-
   .door {
     position: absolute; inset: 0; z-index: 3;
     transform-origin: left center;
-    transition: transform .2s ease-out;
+    transition: transform .18s ease-out;
     background:
       linear-gradient(90deg, rgba(0,0,0,.25), transparent 12%, transparent 88%, rgba(0,0,0,.2)),
       linear-gradient(180deg, var(--navy-600), var(--navy-800));
+    pointer-events: none;
   }
-  .door::before { /* recessed panels */
+  .door::before {
     content: ""; position: absolute; left: 14%; right: 14%; top: 10%; bottom: 10%;
     border: 2px solid rgba(229,196,111,.45);
     border-radius: 4px;
-    background:
-      linear-gradient(180deg, transparent 47%, rgba(229,196,111,.45) 47%, rgba(229,196,111,.45) calc(47% + 2px), transparent calc(47% + 2px));
+    background: linear-gradient(180deg, transparent 47%, rgba(229,196,111,.45) 47%, rgba(229,196,111,.45) calc(47% + 2px), transparent calc(47% + 2px));
   }
-  .door::after { /* knob */
+  .door::after {
     content: ""; position: absolute; right: 8%; top: 52%;
     width: 9%; aspect-ratio: 1; border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, var(--gold-300), var(--gold-600));
-    box-shadow: 0 1px 2px rgba(0,0,0,.5);
   }
-  .hole.up .door { transform: rotateY(-82deg); }
+  .hole.up .door { transform: rotateY(-84deg); }
 
   .pop {
-    position: absolute; left: 50%; top: 20%; z-index: 6;
+    position: absolute; left: 50%; top: 18%; z-index: 7;
     font-size: 22px; font-weight: 900; color: var(--gold-300);
     text-shadow: 0 2px 0 var(--navy-900), 0 0 10px rgba(229,196,111,.8);
-    pointer-events: none;
-    animation: popUp .6s ease-out forwards;
+    pointer-events: none; white-space: nowrap;
+    animation: popUp .7s ease-out forwards;
   }
+  .pop.big { font-size: 28px; color: #fff3c4; }
+  .pop.bad { color: #ff7b7b; text-shadow: 0 2px 0 #3a0a0a; }
+  .pop.time { color: var(--mint); text-shadow: 0 2px 0 #062a22; }
+  .pop.miss { color: #aab3cc; font-size: 15px; text-shadow: 0 1px 0 #000; }
   @keyframes popUp {
     from { transform: translate(-50%, 0) scale(.6); opacity: 1; }
-    to   { transform: translate(-50%, -60px) scale(1.2); opacity: 0; }
+    to   { transform: translate(-50%, -60px) scale(1.15); opacity: 0; }
   }
-  .sparkle { position: absolute; z-index: 6; pointer-events: none; font-size: 16px; animation: spark .5s ease-out forwards; }
-  @keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(.4); opacity: 0; } }
+  .sparkle { position: absolute; z-index: 7; pointer-events: none; font-size: 16px; animation: spark .55s ease-out forwards; }
+  @keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(.4) rotate(90deg); opacity: 0; } }
+  .ring { position: absolute; left: 50%; top: 45%; width: 20px; height: 20px; margin: -10px; border-radius: 50%; border: 3px solid var(--gold-300); z-index: 6; pointer-events: none; animation: ringOut .45s ease-out forwards; }
+  @keyframes ringOut { to { transform: scale(4); opacity: 0; } }
 
-  .countdown {
+  .overlay {
     position: absolute; inset: 0; z-index: 10;
-    display: none; align-items: center; justify-content: center;
-    background: rgba(8,19,48,.55);
-    border-radius: 18px;
-    font-size: 96px; font-weight: 900; color: var(--gold-300);
-    text-shadow: 0 6px 0 var(--gold-600);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: none; text-align: center;
   }
+  .countdown { background: rgba(8,19,48,.6); border-radius: 18px; display: none; font-size: 96px; font-weight: 900; color: var(--gold-300); text-shadow: 0 6px 0 var(--gold-600); }
   .countdown.show { display: flex; }
-  .countdown span { animation: cd .9s ease-out; }
+  .countdown span { animation: cd .7s ease-out; }
+  .countdown span.go { font-size: 40px; }
   @keyframes cd { from { transform: scale(1.8); opacity: 0; } 30% { transform: scale(1); opacity: 1; } }
+  .announce { opacity: 0; }
+  .announce.show { animation: announce 1.5s ease-out forwards; }
+  .announce .t1 { font-size: 30px; font-weight: 900; color: var(--gold-300); text-shadow: 0 3px 0 var(--navy-900), 0 0 20px rgba(0,0,0,.6); letter-spacing: .04em; }
+  .announce .t2 { margin-top: 6px; font-size: 15px; font-weight: 800; background: rgba(8,19,48,.85); color: #fff; padding: 5px 14px; border-radius: 999px; }
+  @keyframes announce { 0% { opacity: 0; transform: scale(1.6); } 15% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
+  .perfect { opacity: 0; }
+  .perfect.show { animation: perfect 1s ease-out forwards; }
+  .perfect .t1 {
+    font-size: clamp(30px, 10vw, 44px); font-weight: 900; font-style: italic;
+    background: linear-gradient(180deg, #fff6d6, #e5c46f 60%, #a37e2c);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 #081330) drop-shadow(0 0 14px rgba(229,196,111,.8));
+  }
+  .perfect .t2 { font-size: 15px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 #081330; }
+  @keyframes perfect { 0% { opacity: 0; transform: scale(.4) rotate(-8deg); } 20% { opacity: 1; transform: scale(1.1) rotate(2deg); } 35% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(1.05); } }
 
-  /* ---------- Result ---------- */
-  .final-score { font-size: 15px; color: #cfd6ea; }
-  .final-score strong { display: block; font-size: 64px; line-height: 1.05; color: var(--gold-300); font-weight: 900; font-variant-numeric: tabular-nums; }
-  .msg { font-size: 16px; line-height: 1.6; color: #dfe4f2; }
-  .msg b { color: var(--gold-300); }
-
+  /* ---------- 결과 화면 ---------- */
+  .result-body { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 4px 0 18px; text-align: center; }
+  .rank-icon { font-size: 54px; line-height: 1; animation: float 2.4s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .rank-label { font-size: 13px; color: #cfd6ea; margin-top: 6px; }
+  .rank-name { font-size: 30px; font-weight: 900; color: var(--gold-300); }
+  .score-row { display: flex; gap: 10px; width: 100%; }
+  .score-row .stat { flex: 1; padding: 8px; }
+  .new-best { display: none; font-size: 13px; font-weight: 900; color: var(--navy-900); background: linear-gradient(180deg, var(--gold-300), var(--gold-500)); padding: 4px 12px; border-radius: 999px; animation: pulse .5s ease-in-out infinite alternate; }
+  .new-best.show { display: inline-block; }
+  #resultRoom { width: 100%; margin: 0; }
+  .room-caption { font-size: 14px; font-weight: 700; color: #dfe4f2; }
+  .room-caption b { color: var(--gold-300); }
   .coupon {
     position: relative;
     width: 100%;
     background: linear-gradient(135deg, #fff8e4, #f3dc9a 60%, #e5c46f);
     color: var(--navy-900);
     border-radius: 18px;
-    padding: 22px 20px 18px;
+    padding: 18px 18px 16px;
     box-shadow: 0 14px 30px rgba(0,0,0,.4);
     animation: couponIn .6s cubic-bezier(.2,1.4,.5,1);
   }
   @keyframes couponIn { from { transform: scale(.6) rotate(-6deg); opacity: 0; } }
-  .coupon::before, .coupon::after { /* ticket notches */
-    content: ""; position: absolute; top: 62%; width: 22px; height: 22px; border-radius: 50%;
-    background: var(--navy-800);
-  }
+  .coupon::before, .coupon::after { content: ""; position: absolute; top: 60%; width: 22px; height: 22px; border-radius: 50%; background: var(--navy-800); }
+  body.stage-1 .coupon::before, body.stage-1 .coupon::after { background: #251d55; }
+  body.stage-2 .coupon::before, body.stage-2 .coupon::after { background: #3b1430; }
   .coupon::before { left: -11px; }
   .coupon::after { right: -11px; }
-  .coupon .c-brand { font-size: 11px; letter-spacing: .3em; font-weight: 700; color: var(--gold-600); }
-  .coupon .c-title { font-size: 19px; font-weight: 800; margin-top: 6px; line-height: 1.35; }
-  .coupon .c-off { font-size: 54px; font-weight: 900; line-height: 1; margin: 8px 0 4px; color: var(--navy-700); }
-  .coupon .c-off small { font-size: 22px; }
-  .coupon .c-line { border-top: 2px dashed rgba(15,29,61,.3); margin: 14px 0 10px; }
-  .coupon .c-note { font-size: 12px; color: #5b5030; }
-  .coupon .c-badge {
-    display: inline-block; margin-top: 6px;
-    font-size: 12px; font-weight: 800;
-    background: var(--navy-800); color: var(--gold-300);
-    padding: 4px 10px; border-radius: 999px;
-  }
-  .sad-char { width: 38vw; max-width: 160px; filter: grayscale(.25) drop-shadow(0 10px 14px rgba(0,0,0,.4)); animation: droop 2.6s ease-in-out infinite; }
-  @keyframes droop { 0%,100% { transform: rotate(-6deg) translateY(4px); } 50% { transform: rotate(4deg) translateY(10px); } }
-  .result-actions { width: 100%; margin-top: 4px; }
+  .coupon .c-brand { font-size: 11px; letter-spacing: .3em; font-weight: 800; color: var(--gold-600); }
+  .coupon .c-rank { font-size: 13px; font-weight: 800; margin-top: 6px; color: var(--navy-600); }
+  .coupon .c-title { font-size: 20px; font-weight: 900; margin-top: 4px; line-height: 1.35; }
+  .coupon .c-detail { font-size: 14px; font-weight: 700; margin-top: 4px; color: var(--navy-600); }
+  .coupon .c-line { border-top: 2px dashed rgba(15,29,61,.3); margin: 12px 0 10px; }
+  .coupon .c-badge { display: inline-block; font-size: 12px; font-weight: 800; background: var(--navy-800); color: var(--gold-300); padding: 4px 10px; border-radius: 999px; }
+  .coupon .c-note { font-size: 11px; color: #5b5030; margin-top: 6px; }
+  .next-hint { font-size: 13px; color: #cfd6ea; }
+  .next-hint b { color: var(--gold-300); }
+  .result-actions { width: 100%; display: flex; flex-direction: column; gap: 14px; margin-top: 4px; }
 </style>
 </head>
 <body>
 <div class="app">
+  <button class="mute-btn" id="muteBtn" aria-label="소리 켜기/끄기">🔊</button>
 
   <!-- 시작 화면 -->
-  <section class="screen active" id="screen-start">
+  <section class="screen active scroll" id="screen-start">
     <div class="brand">ROOM BY CONCIERGE</div>
-    <h1>컨시어지를 잡아라!</h1>
-    <div class="center-col">
-      <div class="hero-char" id="heroChar"></div>
-      <div class="rules">
-        객실 문이 열리면 튀어나오는<br>
-        <b>하트 풍선 컨시어지</b>를 터치하세요!<br>
-        제한 시간 <b>30초</b> · <b>20점 이상</b>이면 쿠폰 🎁
+    <div class="start-body">
+      <h1>VIP 객실을 완성하라!</h1>
+      <div class="story">
+        <span class="bell">🛎️</span>
+        <b>VIP 고객이 30초 뒤 체크인해요.</b><br>객실을 완성하세요!
+        <small>점수를 올릴수록 객실에 풍선·촛불·배너·꽃잎이 하나씩 놓여요.</small>
       </div>
+      <div class="legend" id="legend"></div>
+      <div class="tips">
+        <b>3번 연속</b> 맞히면 <b>PERFECT SERVICE!</b> 점수 2배<br>
+        빈 문을 누르면 콤보가 끊겨요<br>
+        <b>로비 → 디럭스층 → 스위트층</b> 10초마다 빨라져요<br>
+        마지막 5초는 🌙 <b>턴다운 타임</b> 점수 2배!
+      </div>
+      <div class="best-line" id="bestLine"></div>
     </div>
-    <button class="btn" id="startBtn">게임 시작</button>
+    <button class="btn" id="startBtn">체크인 준비 시작</button>
   </section>
 
   <!-- 게임 화면 -->
@@ -275,171 +487,405 @@
     <div class="brand">ROOM BY CONCIERGE</div>
     <div class="hud">
       <div class="stat"><div class="label">점수</div><div class="value" id="score">0</div></div>
+      <div class="mid">
+        <div class="stage-chip" id="stageChip">🛎️ 로비</div>
+        <div class="combo-meter" id="comboMeter"></div>
+      </div>
       <div class="stat" id="timeStat"><div class="label">남은 시간</div><div class="value" id="time">30</div></div>
     </div>
     <div class="timebar"><i id="timebar"></i></div>
-    <div class="board-wrap">
+    <div class="room" id="gameRoom"></div>
+    <div class="board-wrap" id="boardWrap">
       <div class="board" id="board"></div>
-      <div class="countdown" id="countdown"></div>
+      <div class="overlay countdown" id="countdown"></div>
+      <div class="overlay announce" id="announce"><div class="t1"></div><div class="t2"></div></div>
+      <div class="overlay perfect" id="perfect"><div class="t1">PERFECT SERVICE!</div><div class="t2">콤보 보너스 · 점수 2배</div></div>
     </div>
   </section>
 
-  <!-- 성공 화면 -->
-  <section class="screen" id="screen-win">
+  <!-- 결과 화면 -->
+  <section class="screen scroll" id="screen-result">
     <div class="brand">ROOM BY CONCIERGE</div>
-    <h1>축하드립니다! 🎉</h1>
-    <div class="center-col">
-      <div class="final-score">최종 점수<strong id="winScore">0</strong></div>
-      <div class="coupon">
+    <div class="result-body">
+      <div>
+        <div class="rank-icon" id="rankIcon">🧳</div>
+        <div class="rank-label">오늘 당신의 칭호는</div>
+        <div class="rank-name" id="rankName">벨보이</div>
+      </div>
+      <div class="new-best" id="newBest">🏆 NEW BEST!</div>
+      <div class="score-row">
+        <div class="stat"><div class="label">최종 점수</div><div class="value" id="finalScore">0</div></div>
+        <div class="stat"><div class="label">최고 점수</div><div class="value" id="bestScore">0</div></div>
+      </div>
+      <div class="room" id="resultRoom"></div>
+      <div class="room-caption" id="roomCaption"></div>
+      <div class="coupon" id="coupon">
         <div class="c-brand">ROOM BY CONCIERGE</div>
-        <div class="c-title">디럭스 애니버서리 패키지</div>
-        <div class="c-off">10<small>% 할인</small></div>
+        <div class="c-rank" id="cRank"></div>
+        <div class="c-title" id="cTitle"></div>
+        <div class="c-detail" id="cDetail"></div>
         <div class="c-line"></div>
-        <div class="c-note">이 쿠폰은 실제로 사용할 수 없습니다.</div>
-        <div class="c-badge">수업용 가상 쿠폰</div>
+        <div class="c-badge">(수업용 가상 쿠폰)</div>
+        <div class="c-note">실제 예약·결제에는 사용할 수 없습니다.</div>
+      </div>
+      <div class="next-hint" id="nextHint"></div>
+      <div class="result-actions">
+        <button class="btn" id="retryBtn">다시 하기</button>
+        <a class="btn outline" href="https://subinn0117-afk.github.io/room-by-concierge/" target="_blank" rel="noopener">룸바이컨시어지 홈페이지 가기</a>
       </div>
     </div>
-    <div class="result-actions"><button class="btn retry">다시 하기</button></div>
   </section>
-
-  <!-- 실패 화면 -->
-  <section class="screen" id="screen-lose">
-    <div class="brand">ROOM BY CONCIERGE</div>
-    <h1>아쉬워요! 😢</h1>
-    <div class="center-col">
-      <div class="sad-char" id="sadChar"></div>
-      <div class="final-score">최종 점수<strong id="loseScore">0</strong></div>
-      <div class="msg">조금만 더 빨랐다면…!<br><b id="needMore">0점</b>만 더 모으면 쿠폰을 받을 수 있어요.</div>
-    </div>
-    <div class="result-actions"><button class="btn retry">다시 하기</button></div>
-  </section>
-
 </div>
 
 <script>
 (() => {
-  const GAME_TIME = 30;      // 초
-  const GOAL = 20;           // 쿠폰 기준 점수
-  const HOLES = 9;
+  'use strict';
+  const GAME_TIME = 30;       // 기본 제한 시간(초)
+  const TURNDOWN_SEC = 5;     // 마지막 턴다운 타임
+  const DECO_STEP = 5;        // 5점마다 장식 하나
+  const MAX_CARTS = 2;        // 한 판에 나오는 하우스키핑 카트 최대 수
+  const HOME_STAGES = [
+    { name: '로비',     icon: '🛎️', en: 'LOBBY',        spawn: 900, stay: 1250, multi: .10, w: [76, 10, 14] },
+    { name: '디럭스층', icon: '🛋️', en: 'DELUXE FLOOR', spawn: 680, stay: 1000, multi: .25, w: [68, 13, 19] },
+    { name: '스위트층', icon: '👑', en: 'SUITE FLOOR',  spawn: 500, stay: 820,  multi: .40, w: [60, 15, 25] },
+  ];
+  const TURNDOWN_PACE = { spawn: 450, stay: 780, multi: .45, w: [60, 18, 22] };
+  const TITLES = [
+    { min: 0,  name: '벨보이',          icon: '🧳', coupon: '라운지 웰컴 드링크 1잔 무료', detail: '체크인 고객 전용 웰컴 서비스' },
+    { min: 25, name: '프런트',          icon: '🛎️', coupon: '디럭스 애니버서리 패키지 10% 할인', detail: '기념일 객실 데코 포함' },
+    { min: 50, name: '컨시어지',        icon: '🗝️', coupon: '디럭스 애니버서리 패키지 15% 할인', detail: '+ 레이트 체크아웃 13시' },
+    { min: 80, name: '컨시어지 매니저', icon: '👑', coupon: '스위트 애니버서리 패키지 20% 할인', detail: '+ 객실 업그레이드 + 샴페인 서비스' },
+  ];
+  const TYPES = {
+    heart: { name: '하트 풍선 컨시어지', pts: 1 },
+    vip:   { name: 'VIP 손님', pts: 3 },
+    bad:   { name: '불만 고객', pts: -2 },
+    cart:  { name: '하우스키핑 카트', sec: 3 },
+  };
 
-  // ---------- 캐릭터: 금색 나비넥타이를 맨 하트 풍선 컨시어지 (SVG) ----------
-  let uid = 0;
-  function charSVG() {
-    const id = 'c' + (uid++);
-    return `
-<svg viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg" aria-label="하트 풍선 컨시어지">
-  <defs>
-    <radialGradient id="${id}h" cx="35%" cy="30%" r="75%">
-      <stop offset="0" stop-color="#ff9fb3"/>
-      <stop offset=".55" stop-color="#ef5f7e"/>
-      <stop offset="1" stop-color="#c93a5c"/>
-    </radialGradient>
-    <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f7e3a6"/>
-      <stop offset="1" stop-color="#c9a14a"/>
-    </linearGradient>
-  </defs>
-  <!-- 풍선 줄 -->
-  <path d="M50 96 q-6 8 0 14 q6 6 0 14" fill="none" stroke="#e5c46f" stroke-width="1.8"/>
-  <!-- 풍선 매듭 -->
-  <path d="M46 97 L54 97 L50 91 Z" fill="#c93a5c"/>
-  <!-- 하트 몸통 -->
-  <path d="M50 93 C22 74 5 57 5 37 C5 21 17 10 31 10 C40 10 46 15 50 22 C54 15 60 10 69 10 C83 10 95 21 95 37 C95 57 78 74 50 93 Z"
-        fill="url(#${id}h)" stroke="#a82a49" stroke-width="1.5"/>
-  <!-- 하이라이트 -->
-  <ellipse cx="25" cy="27" rx="8" ry="5" fill="#fff" opacity=".55" transform="rotate(-30 25 27)"/>
-  <!-- 컨시어지 모자 -->
-  <g transform="rotate(14 72 12)">
-    <rect x="60" y="2" width="24" height="12" rx="2" fill="#0f1d3d"/>
-    <rect x="60" y="9" width="24" height="3" fill="url(#${id}g)"/>
-    <rect x="57" y="13" width="30" height="3.5" rx="1.5" fill="#081330"/>
-  </g>
-  <!-- 얼굴 (기본) -->
-  <g class="face-normal">
-    <ellipse cx="37" cy="44" rx="4.2" ry="5.2" fill="#1b1430"/>
-    <ellipse cx="63" cy="44" rx="4.2" ry="5.2" fill="#1b1430"/>
-    <circle cx="38.5" cy="42" r="1.5" fill="#fff"/>
-    <circle cx="64.5" cy="42" r="1.5" fill="#fff"/>
-    <path d="M42 54 Q50 62 58 54" fill="none" stroke="#1b1430" stroke-width="2.6" stroke-linecap="round"/>
-  </g>
-  <!-- 얼굴 (잡혔을 때) -->
-  <g class="face-hit">
-    <path d="M32 40 L40 44 L32 48" fill="none" stroke="#1b1430" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M68 40 L60 44 L68 48" fill="none" stroke="#1b1430" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-    <ellipse cx="50" cy="57" rx="5" ry="4.5" fill="#1b1430"/>
-  </g>
-  <!-- 볼터치 -->
-  <ellipse cx="27" cy="53" rx="5.5" ry="3.2" fill="#ffb3c4" opacity=".85"/>
-  <ellipse cx="73" cy="53" rx="5.5" ry="3.2" fill="#ffb3c4" opacity=".85"/>
-  <!-- 금색 나비넥타이 -->
-  <g>
-    <path d="M50 72 L33 63 Q30 72 33 81 Z" fill="url(#${id}g)" stroke="#a37e2c" stroke-width="1.2" stroke-linejoin="round"/>
-    <path d="M50 72 L67 63 Q70 72 67 81 Z" fill="url(#${id}g)" stroke="#a37e2c" stroke-width="1.2" stroke-linejoin="round"/>
-    <path d="M37 67 L45 71 M37 77 L45 73 M63 67 L55 71 M63 77 L55 73" stroke="#a37e2c" stroke-width="1" opacity=".7"/>
-    <rect x="45" y="67" width="10" height="10" rx="3" fill="#e5c46f" stroke="#a37e2c" stroke-width="1.2"/>
-  </g>
-</svg>`;
-  }
-
-  document.getElementById('heroChar').innerHTML = charSVG();
-  document.getElementById('sadChar').innerHTML = charSVG();
-
-  // ---------- 보드 생성 ----------
-  const board = document.getElementById('board');
-  const holes = [];
-  for (let i = 0; i < HOLES; i++) {
-    const roomNo = (7 - Math.floor(i / 3)) * 100 + (i % 3) + 1; // 701~503 층별 객실 번호
-    const hole = document.createElement('div');
-    hole.className = 'hole';
-    hole.innerHTML = `
-      <div class="plate">${roomNo}</div>
-      <div class="frame">
-        <div class="char">${charSVG()}</div>
-        <div class="door"></div>
-      </div>`;
-    hole.addEventListener('pointerdown', e => { e.preventDefault(); whack(i); });
-    board.appendChild(hole);
-    holes.push({ el: hole, up: false, hit: false, timer: null });
-  }
-
-  // ---------- 상태 ----------
   const $ = id => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  };
+
+  // =====================================================================
+  // 캐릭터 (SVG 코드로 직접 그림)
+  // =====================================================================
+  let uid = 0;
+  const SVG = {
+    heart() {
+      const id = 'g' + (uid++);
+      return `<svg viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="${id}h" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff9fb3"/><stop offset=".55" stop-color="#ef5f7e"/><stop offset="1" stop-color="#c93a5c"/></radialGradient>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e3a6"/><stop offset="1" stop-color="#c9a14a"/></linearGradient>
+  </defs>
+  <path d="M50 96 q-6 8 0 14 q6 6 0 14" fill="none" stroke="#e5c46f" stroke-width="1.8"/>
+  <path d="M46 97 L54 97 L50 91 Z" fill="#c93a5c"/>
+  <path d="M50 93 C22 74 5 57 5 37 C5 21 17 10 31 10 C40 10 46 15 50 22 C54 15 60 10 69 10 C83 10 95 21 95 37 C95 57 78 74 50 93 Z" fill="url(#${id}h)" stroke="#a82a49" stroke-width="1.5"/>
+  <ellipse cx="25" cy="27" rx="8" ry="5" fill="#fff" opacity=".55" transform="rotate(-30 25 27)"/>
+  <g transform="rotate(14 72 12)"><rect x="60" y="2" width="24" height="12" rx="2" fill="#0f1d3d"/><rect x="60" y="9" width="24" height="3" fill="url(#${id}g)"/><rect x="57" y="13" width="30" height="3.5" rx="1.5" fill="#081330"/></g>
+  <g class="face-normal"><ellipse cx="37" cy="44" rx="4.2" ry="5.2" fill="#1b1430"/><ellipse cx="63" cy="44" rx="4.2" ry="5.2" fill="#1b1430"/><circle cx="38.5" cy="42" r="1.5" fill="#fff"/><circle cx="64.5" cy="42" r="1.5" fill="#fff"/><path d="M42 54 Q50 62 58 54" fill="none" stroke="#1b1430" stroke-width="2.6" stroke-linecap="round"/></g>
+  <g class="face-hit"><path d="M32 40 L40 44 L32 48" fill="none" stroke="#1b1430" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 40 L60 44 L68 48" fill="none" stroke="#1b1430" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="50" cy="57" rx="5" ry="4.5" fill="#1b1430"/></g>
+  <ellipse cx="27" cy="53" rx="5.5" ry="3.2" fill="#ffb3c4" opacity=".85"/><ellipse cx="73" cy="53" rx="5.5" ry="3.2" fill="#ffb3c4" opacity=".85"/>
+  <path d="M50 72 L33 63 Q30 72 33 81 Z" fill="url(#${id}g)" stroke="#a37e2c" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M50 72 L67 63 Q70 72 67 81 Z" fill="url(#${id}g)" stroke="#a37e2c" stroke-width="1.2" stroke-linejoin="round"/>
+  <rect x="45" y="67" width="10" height="10" rx="3" fill="#e5c46f" stroke="#a37e2c" stroke-width="1.2"/>
+</svg>`;
+    },
+    vip() {
+      return `<svg viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="50" cy="62" r="46" fill="#f3dc9a" opacity=".25"/>
+  <path d="M10 124 Q12 92 50 88 Q88 92 90 124 Z" fill="#1f1838"/>
+  <path d="M40 89 L50 112 L60 89 Z" fill="#fff"/>
+  <path d="M44 94 L50 98 L56 94 L56 102 L50 98 L44 102 Z" fill="#e5c46f"/>
+  <path d="M16 104 L84 120 L82 126 L14 110 Z" fill="#e5c46f" opacity=".95"/>
+  <circle cx="50" cy="58" r="26" fill="#f4d3b3"/>
+  <path d="M25 54 Q24 32 50 31 Q76 32 75 54 Q70 42 50 42 Q30 42 25 54 Z" fill="#2a1d12"/>
+  <rect x="31" y="51" width="16" height="10" rx="4" fill="#0b0b14"/>
+  <rect x="53" y="51" width="16" height="10" rx="4" fill="#0b0b14"/>
+  <path d="M47 55 L53 55" stroke="#0b0b14" stroke-width="2.5"/>
+  <path d="M34 53 L39 53" stroke="#fff" stroke-width="1.5" opacity=".7" stroke-linecap="round"/>
+  <path d="M56 53 L61 53" stroke="#fff" stroke-width="1.5" opacity=".7" stroke-linecap="round"/>
+  <path d="M42 70 Q50 76 58 70" fill="none" stroke="#7a3b2a" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M30 34 L34 14 L42 25 L50 9 L58 25 L66 14 L70 34 Z" fill="#e5c46f" stroke="#a37e2c" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="50" cy="24" r="3" fill="#ef5f7e"/><circle cx="38" cy="28" r="2" fill="#5fd3b5"/><circle cx="62" cy="28" r="2" fill="#5fd3b5"/>
+  <rect x="58" y="96" width="24" height="12" rx="3" fill="#e5c46f" stroke="#a37e2c"/>
+  <text x="70" y="105.5" text-anchor="middle" font-size="9" font-weight="900" fill="#0f1d3d" font-family="Arial, sans-serif">VIP</text>
+</svg>`;
+    },
+    bad() {
+      return `<svg viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg">
+  <path d="M12 124 Q14 92 50 88 Q86 92 88 124 Z" fill="#525a6b"/>
+  <path d="M42 89 L50 106 L58 89 Z" fill="#e8e8ee"/>
+  <path d="M48 94 L52 94 L54 112 L50 116 L46 112 Z" fill="#9b2c2c"/>
+  <circle cx="50" cy="58" r="26" fill="#f08a6c"/>
+  <path d="M26 52 Q26 34 50 33 Q74 34 74 52 L68 44 L62 48 L56 40 L50 46 L44 40 L38 48 L32 44 Z" fill="#3b2a22"/>
+  <path d="M33 52 L45 57" stroke="#2a1410" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M67 52 L55 57" stroke="#2a1410" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="40" cy="61" r="3" fill="#2a1410"/><circle cx="60" cy="61" r="3" fill="#2a1410"/>
+  <path d="M40 75 Q50 67 60 75" fill="none" stroke="#2a1410" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="31" cy="68" rx="5" ry="3" fill="#e0533e" opacity=".7"/><ellipse cx="69" cy="68" rx="5" ry="3" fill="#e0533e" opacity=".7"/>
+  <g transform="translate(76 22)" stroke="#e02424" stroke-width="3.2" stroke-linecap="round" fill="none">
+    <path d="M-6 -2 Q-2 -2 -2 -6"/><path d="M6 -2 Q2 -2 2 -6"/><path d="M-6 2 Q-2 2 -2 6"/><path d="M6 2 Q2 2 2 6"/>
+  </g>
+  <rect x="6" y="14" width="26" height="18" rx="6" fill="#fff" stroke="#e02424" stroke-width="2"/>
+  <path d="M20 32 L24 38 L26 32 Z" fill="#fff" stroke="#e02424" stroke-width="2" stroke-linejoin="round"/>
+  <text x="19" y="28.5" text-anchor="middle" font-size="14" font-weight="900" fill="#e02424" font-family="Arial, sans-serif">!!</text>
+</svg>`;
+    },
+    cart() {
+      return `<svg viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg">
+  <path d="M14 40 L14 100" stroke="#c9a14a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M8 40 L20 40" stroke="#c9a14a" stroke-width="5" stroke-linecap="round"/>
+  <rect x="16" y="62" width="70" height="40" rx="4" fill="#22396e" stroke="#c9a14a" stroke-width="2.5"/>
+  <path d="M16 82 L86 82" stroke="#c9a14a" stroke-width="2"/>
+  <rect x="26" y="68" width="22" height="10" rx="3" fill="#fff"/><rect x="54" y="68" width="22" height="10" rx="3" fill="#f3dc9a"/>
+  <rect x="26" y="87" width="22" height="10" rx="3" fill="#f3dc9a"/><rect x="54" y="87" width="22" height="10" rx="3" fill="#fff"/>
+  <rect x="22" y="52" width="60" height="10" rx="4" fill="#ffffff" stroke="#d9d2c0"/>
+  <rect x="26" y="42" width="52" height="10" rx="4" fill="#f7f2e6" stroke="#d9d2c0"/>
+  <rect x="30" y="32" width="44" height="10" rx="4" fill="#ffffff" stroke="#d9d2c0"/>
+  <path d="M22 57 L82 57 M26 47 L78 47 M30 37 L74 37" stroke="#e5c46f" stroke-width="1.5"/>
+  <circle cx="26" cy="110" r="7" fill="#1b1430"/><circle cx="26" cy="110" r="2.5" fill="#c9a14a"/>
+  <circle cx="76" cy="110" r="7" fill="#1b1430"/><circle cx="76" cy="110" r="2.5" fill="#c9a14a"/>
+  <circle cx="78" cy="20" r="17" fill="#5fd3b5" stroke="#fff" stroke-width="3"/>
+  <text x="78" y="26" text-anchor="middle" font-size="16" font-weight="900" fill="#062a22" font-family="Arial, sans-serif">+3</text>
+</svg>`;
+    },
+  };
+
+  // 시작 화면 범례
+  $('legend').innerHTML = [
+    ['heart', '하트 풍선 컨시어지', '+1점', ''],
+    ['vip', 'VIP 손님<br><small>빨리 사라져요</small>', '+3점', ''],
+    ['bad', '불만 고객<br><small>누르지 마세요</small>', '-2점', 'minus'],
+    ['cart', '하우스키핑 카트', '+3초', 'time'],
+  ].map(([t, nm, pt, cls]) => `<div class="item"><div class="ic">${SVG[t]()}</div><div><div class="nm">${nm}</div><div class="pt ${cls}">${pt}</div></div></div>`).join('');
+
+  // =====================================================================
+  // 객실 장식 (점수에 따라 하나씩 등장)
+  // =====================================================================
+  function seeded(seed) { return () => (seed = (seed * 9301 + 49297) % 233280) / 233280; }
+  function petals(n, seed, area = [5, 90, 5, 80]) {
+    const r = seeded(seed);
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      s += `<i style="left:${area[0] + r() * area[1]}%;top:${area[2] + r() * area[3]}%;transform:rotate(${r() * 360}deg) scale(${.8 + r() * .4})"></i>`;
+    }
+    return s;
+  }
+  function heartPetals() {
+    let s = '';
+    for (let k = 0; k < 16; k++) {
+      const t = (Math.PI * 2 * k) / 16;
+      const x = 16 * Math.sin(t) ** 3;
+      const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      s += `<i style="left:${44 + x / 16 * 44}%;top:${40 - y / 17 * 44}%;transform:rotate(${k * 23}deg)"></i>`;
+    }
+    return s;
+  }
+  const heartBalloon = `<div class="hb"><svg viewBox="0 0 100 130"><path d="M50 92 C22 74 5 57 5 37 C5 21 17 10 31 10 C40 10 46 15 50 22 C54 15 60 10 69 10 C83 10 95 21 95 37 C95 57 78 74 50 92 Z" fill="#ef5f7e" stroke="#b82e50" stroke-width="3"/><ellipse cx="27" cy="28" rx="8" ry="5" fill="#fff" opacity=".6" transform="rotate(-30 27 28)"/><path d="M50 92 q-8 12 0 20 q8 8 0 18" fill="none" stroke="rgba(90,70,40,.7)" stroke-width="2.5"/></svg></div>`;
+  const sparkleField = (() => {
+    const r = seeded(77); let s = '';
+    for (let i = 0; i < 9; i++) s += `<i style="left:${r() * 94}%;top:${r() * 70}%;animation-delay:${-r() * 1.6}s">✨</i>`;
+    return s;
+  })();
+
+  const DECOR = [
+    ['🎈 금빛 풍선이 떠올랐어요',  `<div class="deco bl-1"><div class="bob"><div class="balloon gold"></div></div></div>`],
+    ['🌹 침대에 장미 꽃잎',         `<div class="deco petal-box petals-bed">${petals(9, 3, [4, 88, 4, 70])}</div>`],
+    ['🕯️ LED 촛불 점등',           `<div class="deco cdl-l"><div class="candle"></div></div>`],
+    ['💗 하트 풍선 추가',           `<div class="deco bl-2"><div class="bob d2">${heartBalloon}</div></div>`],
+    ['🎏 가랜드 장식',              `<div class="deco garland">${'<i></i>'.repeat(11)}</div>`],
+    ['💕 꽃잎 하트 완성',           `<div class="deco petal-box petals-heart">${heartPetals()}</div>`],
+    ['🕯️ 촛불 하나 더',            `<div class="deco cdl-r"><div class="candle"></div></div>`],
+    ['✨ 레터링 배너 설치',          `<div class="deco banner">HAPPY ANNIVERSARY</div>`],
+    ['🎈 풍선 다발 추가',           `<div class="deco bl-3"><div class="bob d3"><div class="balloon pink"></div></div><div class="bob"><div class="balloon navy"></div></div></div>`],
+    ['🌹 바닥에 꽃잎 길',           `<div class="deco petal-box petals-floor">${petals(14, 11, [2, 94, 10, 70])}</div>`],
+    ['🕯️ 촛불 라인 완성',          `<div class="deco cdl-floor"><span><div class="candle sm"></div><div class="candle"></div><div class="candle sm"></div></span><span><div class="candle sm"></div><div class="candle"></div><div class="candle sm"></div></span></div>`],
+    ['🥂 샴페인까지 완벽!',          `<div class="deco champ">🥂</div><div class="deco bl-4"><div class="bob d2"><div class="balloon gold"></div></div><div class="bob d3"><div class="balloon pink"></div></div></div><div class="deco sparkles">${sparkleField}</div>`],
+  ];
+
+  function buildRoom(el, withToast) {
+    el.innerHTML = `
+      <div class="floor"></div>
+      <div class="headboard"></div>
+      <div class="stand l"></div><div class="stand r"></div>
+      <div class="bed"></div>
+      <div class="pillow l"></div><div class="pillow r"></div>
+      ${DECOR.map((d, i) => `<span data-step="${i}" style="display:contents">${d[1]}</span>`).join('')}
+      ${withToast ? '<div class="room-toast"></div>' : ''}
+      <span class="room-progress"></span>`;
+    const groups = [...el.querySelectorAll('[data-step]')].map(g => [...g.querySelectorAll(':scope > .deco')]);
+    return { el, groups, toast: el.querySelector('.room-toast'), prog: el.querySelector('.room-progress'), shown: 0, toastTimer: 0 };
+  }
+  function setDecor(room, n, announce) {
+    n = Math.max(0, Math.min(DECOR.length, n));
+    room.groups.forEach((g, i) => g.forEach(d => d.classList.toggle('on', i < n)));
+    room.el.classList.toggle('complete', n === DECOR.length);
+    room.prog.textContent = `${n}/${DECOR.length}`;
+    if (announce && n > room.shown && room.toast) {
+      room.toast.textContent = DECOR[n - 1][0];
+      room.toast.classList.add('show');
+      clearTimeout(room.toastTimer);
+      room.toastTimer = setTimeout(() => room.toast.classList.remove('show'), 1300);
+      sfx.deco();
+    }
+    room.shown = n;
+  }
+  const gameRoom = buildRoom($('gameRoom'), true);
+  const resultRoom = buildRoom($('resultRoom'), false);
+
+  // =====================================================================
+  // 사운드 (Web Audio로 직접 합성 — 외부 파일 없음)
+  // =====================================================================
+  let actx = null, master = null;
+  let muted = store.get('rbc-muted') === '1';
+  const muteBtn = $('muteBtn');
+  function renderMute() { muteBtn.textContent = muted ? '🔇' : '🔊'; }
+  renderMute();
+  function initAudio() {
+    if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    actx = new AC();
+    master = actx.createGain();
+    master.gain.value = .55;
+    master.connect(actx.destination);
+  }
+  function tone(freq, dur, { type = 'sine', gain = .3, delay = 0, slide = 0 } = {}) {
+    if (muted || !actx) return;
+    const t = actx.currentTime + delay;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + .005);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + .05);
+  }
+  const sfx = {
+    bell()  { [[1318, .32], [2637, .14], [3951, .07], [5274, .035]].forEach(([f, g]) => tone(f, 1.1, { gain: g })); },
+    vip()   { sfx.bell(); [[1760, .28], [3520, .1]].forEach(([f, g]) => tone(f, 1.2, { gain: g, delay: .12 })); },
+    bad()   { tone(190, .32, { type: 'sawtooth', gain: .14, slide: 85 }); },
+    cart()  { tone(784, .12, { type: 'triangle', gain: .25 }); tone(1175, .2, { type: 'triangle', gain: .25, delay: .1 }); },
+    combo() { [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, .28, { type: 'triangle', gain: .18, delay: i * .07 })); },
+    miss()  { tone(160, .07, { type: 'square', gain: .04 }); },
+    beep(hi){ tone(hi ? 1320 : 880, .15, { type: 'square', gain: .07 }); },
+    stage() { tone(988, .2, { type: 'triangle', gain: .18 }); tone(1480, .3, { type: 'triangle', gain: .18, delay: .12 }); },
+    night() { [660, 554, 440].forEach((f, i) => tone(f, .5, { gain: .16, delay: i * .14 })); },
+    deco()  { tone(2093, .3, { gain: .06 }); tone(2637, .35, { gain: .05, delay: .06 }); },
+    end()   { [784, 988, 1175, 1568].forEach((f, i) => tone(f, .55, { gain: .2, delay: i * .12 })); },
+  };
+  muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    store.set('rbc-muted', muted ? '1' : '0');
+    renderMute();
+    initAudio();
+    if (!muted) sfx.bell();
+  });
+  function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  // =====================================================================
+  // 보드
+  // =====================================================================
+  const board = $('board'), boardWrap = $('boardWrap');
+  const holes = [];
+  for (let i = 0; i < 9; i++) {
+    const roomNo = (7 - Math.floor(i / 3)) * 100 + (i % 3) + 1;
+    const el = document.createElement('div');
+    el.className = 'hole';
+    el.dataset.i = i;
+    el.innerHTML = `<div class="plate">${roomNo}</div><div class="frame"><div class="char"></div><div class="door"></div></div>`;
+    board.appendChild(el);
+    holes.push({ el, charEl: el.querySelector('.char'), up: false, hit: false, type: null, timer: 0 });
+  }
+  function fitBoard() {
+    const r = boardWrap.getBoundingClientRect();
+    const ratio = 4.3 / 3;
+    const w = Math.min(r.width, r.height / ratio);
+    board.style.width = w + 'px';
+    board.style.height = w * ratio + 'px';
+  }
+  window.addEventListener('resize', fitBoard);
+
+  // 터치: 캐릭터 맞히기 / 빈 곳은 콤보 초기화
+  board.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (!playing) return;
+    const holeEl = e.target.closest('.hole');
+    if (!holeEl) { miss(null); return; }
+    tapHole(+holeEl.dataset.i);
+  });
+
+  // =====================================================================
+  // 게임 상태
+  // =====================================================================
   const scoreEl = $('score'), timeEl = $('time'), timeStat = $('timeStat'), timebar = $('timebar');
-  let score = 0, playing = false, startAt = 0, rafId = 0, spawnTimer = 0, cdTimer = 0;
+  const stageChip = $('stageChip'), comboMeter = $('comboMeter');
+  let score = 0, combo = 0, maxCombo = 0, playing = false;
+  let startAt = 0, endAt = 0, rafId = 0, spawnTimer = 0, cdTimer = 0;
+  let stage = 0, turndown = false, cartsUsed = 0, lastBeep = 0;
 
   function show(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+    const scr = $(id); if (scr.classList.contains('scroll')) scr.scrollTop = 0;
+  }
+  function setBodyStage(st) {
+    document.body.classList.remove('stage-0', 'stage-1', 'stage-2');
+    document.body.classList.add('stage-' + st);
+  }
+  function restartAnim(el) { el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
+  function announce(t1, t2) {
+    const a = $('announce');
+    a.querySelector('.t1').textContent = t1;
+    a.querySelector('.t2').textContent = t2;
+    restartAnim(a);
   }
 
   function resetBoard() {
-    holes.forEach(h => {
-      clearTimeout(h.timer);
-      h.up = false; h.hit = false;
-      h.el.classList.remove('up', 'hit');
-    });
+    holes.forEach(h => { clearTimeout(h.timer); h.up = h.hit = false; h.el.className = 'hole'; });
   }
 
+  function renderBest() {
+    const b = +store.get('rbc-best') || 0;
+    $('bestLine').textContent = b ? `🏆 나의 최고 점수 ${b}점` : '';
+  }
+  renderBest();
+
   function startGame() {
-    score = 0;
+    initAudio();
+    clearTimeout(cdTimer); clearTimeout(spawnTimer); cancelAnimationFrame(rafId);
+    score = 0; combo = 0; maxCombo = 0; cartsUsed = 0; stage = 0; turndown = false; lastBeep = 0;
+    playing = false;
+    document.body.classList.remove('turndown');
+    setBodyStage(0);
     scoreEl.textContent = '0';
     timeEl.textContent = GAME_TIME;
     timeStat.classList.remove('urgent');
     timebar.style.transform = 'scaleX(1)';
+    stageChip.textContent = `${HOME_STAGES[0].icon} ${HOME_STAGES[0].name}`;
+    renderCombo();
     resetBoard();
+    setDecor(gameRoom, 0, false);
     show('screen-game');
+    fitBoard();
 
-    // 3-2-1 카운트다운
     const cd = $('countdown');
     let n = 3;
     cd.classList.add('show');
     const tick = () => {
       if (n === 0) {
-        cd.classList.remove('show');
-        cd.innerHTML = '';
-        beginPlay();
+        cd.innerHTML = '<span class="go">체크인 준비 시작!</span>';
+        sfx.beep(true);
+        cdTimer = setTimeout(() => { cd.classList.remove('show'); cd.innerHTML = ''; beginPlay(); }, 550);
         return;
       }
       cd.innerHTML = `<span>${n}</span>`;
+      sfx.beep(false);
       n--;
       cdTimer = setTimeout(tick, 700);
     };
@@ -449,83 +895,177 @@
   function beginPlay() {
     playing = true;
     startAt = performance.now();
+    endAt = startAt + GAME_TIME * 1000;
     loop();
-    scheduleSpawn();
+    scheduleSpawn(300);
   }
 
   function loop() {
-    const elapsed = (performance.now() - startAt) / 1000;
-    const left = Math.max(0, GAME_TIME - elapsed);
-    timeEl.textContent = Math.ceil(left);
-    timebar.style.transform = `scaleX(${left / GAME_TIME})`;
-    timeStat.classList.toggle('urgent', left <= 5);
-    if (left <= 0) { endGame(); return; }
+    const now = performance.now();
+    const remaining = Math.max(0, (endAt - now) / 1000);
+    const elapsed = (now - startAt) / 1000;
+    const sec = Math.ceil(remaining);
+    timeEl.textContent = sec;
+    timebar.style.transform = `scaleX(${Math.min(1, remaining / GAME_TIME)})`;
+    timeStat.classList.toggle('urgent', remaining <= TURNDOWN_SEC);
+
+    const st = elapsed < 10 ? 0 : elapsed < 20 ? 1 : 2;
+    if (st !== stage) {
+      stage = st;
+      setBodyStage(st);
+      if (!turndown) {
+        stageChip.textContent = `${HOME_STAGES[st].icon} ${HOME_STAGES[st].name}`;
+        announce(`${HOME_STAGES[st].icon} ${HOME_STAGES[st].en}`, `${HOME_STAGES[st].name} 도착 · 속도 UP!`);
+        sfx.stage();
+      }
+    }
+    const td = remaining <= TURNDOWN_SEC;
+    if (td !== turndown) {
+      turndown = td;
+      document.body.classList.toggle('turndown', td);
+      if (td) {
+        stageChip.textContent = '🌙 턴다운 ×2';
+        announce('🌙 TURNDOWN TIME', '마지막 5초 · 점수 2배!');
+        sfx.night();
+      } else {
+        stageChip.textContent = `${HOME_STAGES[stage].icon} ${HOME_STAGES[stage].name}`;
+      }
+    }
+    if (td && sec <= 3 && sec !== lastBeep && sec > 0) { lastBeep = sec; sfx.beep(false); }
+
+    if (remaining <= 0) { endGame(); return; }
     rafId = requestAnimationFrame(loop);
   }
 
-  // 시간이 지날수록 빨라짐
-  function progress() { return Math.min(1, (performance.now() - startAt) / 1000 / GAME_TIME); }
+  function pace() { return turndown ? TURNDOWN_PACE : HOME_STAGES[stage]; }
 
-  function scheduleSpawn() {
+  function scheduleSpawn(delay) {
     if (!playing) return;
-    const p = progress();
-    const delay = 820 - 420 * p + Math.random() * 200;    // 820ms → 400ms
+    const p = pace();
     spawnTimer = setTimeout(() => {
+      if (!playing) return;
       spawn();
-      if (p > 0.45 && Math.random() < 0.35) spawn();       // 후반엔 동시에 두 명
+      if (Math.random() < p.multi) spawn();
       scheduleSpawn();
-    }, delay);
+    }, delay != null ? delay : p.spawn + Math.random() * 220);
+  }
+
+  function pickType() {
+    const elapsed = (performance.now() - startAt) / 1000;
+    if (cartsUsed < MAX_CARTS && elapsed > 4 && Math.random() < .07) return 'cart';
+    const w = pace().w, total = w[0] + w[1] + w[2];
+    let r = Math.random() * total;
+    if ((r -= w[0]) < 0) return 'heart';
+    if ((r -= w[1]) < 0) return 'vip';
+    return 'bad';
   }
 
   function spawn() {
-    if (!playing) return;
-    const free = holes.map((h, i) => i).filter(i => !holes[i].up);
+    const free = holes.filter(h => !h.up);
     if (!free.length) return;
-    const i = free[Math.floor(Math.random() * free.length)];
-    const h = holes[i];
-    h.up = true; h.hit = false;
+    const h = free[Math.floor(Math.random() * free.length)];
+    const type = pickType();
+    if (type === 'cart') cartsUsed++;
+    h.type = type; h.up = true; h.hit = false;
+    h.charEl.innerHTML = SVG[type]();
+    h.el.className = 'hole t-' + type;
+    void h.el.offsetWidth;
     h.el.classList.add('up');
-    const stay = 1100 - 450 * progress() + Math.random() * 250;  // 1100ms → 650ms
-    h.timer = setTimeout(() => hide(i), stay);
+    const base = pace().stay + Math.random() * 250;
+    const stay = type === 'vip' ? base * .55 : type === 'bad' ? base * 1.1 : type === 'cart' ? base * .9 : base;
+    h.timer = setTimeout(() => hide(h), stay);
   }
 
-  function hide(i) {
-    const h = holes[i];
+  function hide(h) {
     clearTimeout(h.timer);
     h.up = false; h.hit = false;
     h.el.classList.remove('up', 'hit');
   }
 
-  function whack(i) {
+  function multiplier() { return (combo >= 3 ? 2 : 1) * (turndown ? 2 : 1); }
+
+  function renderCombo() {
+    if (combo >= 3) {
+      comboMeter.textContent = `🔥 ${combo}콤보 ×${multiplier()}`;
+      comboMeter.className = 'combo-meter hot';
+    } else {
+      comboMeter.textContent = combo > 0 ? `콤보 ${combo}/3` : (turndown ? '점수 ×2' : '');
+      comboMeter.className = 'combo-meter';
+    }
+  }
+
+  function bumpScore() {
+    scoreEl.textContent = score;
+    scoreEl.classList.remove('bump'); void scoreEl.offsetWidth; scoreEl.classList.add('bump');
+    setDecor(gameRoom, Math.floor(score / DECO_STEP), true);
+  }
+
+  function tapHole(i) {
     const h = holes[i];
-    if (!playing || !h.up || h.hit) return;
+    if (!h.up) { miss(h.el); return; }
+    if (h.hit) return;
     h.hit = true;
     clearTimeout(h.timer);
     h.el.classList.add('hit');
-    score++;
-    scoreEl.textContent = score;
-    if (navigator.vibrate) navigator.vibrate(25);
-    effect(h.el);
-    h.timer = setTimeout(() => hide(i), 260);
+
+    if (h.type === 'heart' || h.type === 'vip') {
+      combo++;
+      maxCombo = Math.max(maxCombo, combo);
+      const pts = TYPES[h.type].pts * multiplier();
+      score += pts;
+      popup(h.el, '+' + pts, pts >= 4 ? 'big' : '');
+      burst(h.el, h.type === 'vip' ? ['👑', '✨', '💛', '⭐', '✨'] : ['✨', '💛', '⭐', '✨']);
+      if (h.type === 'vip') { sfx.vip(); vib([20, 40, 20]); } else { sfx.bell(); vib(25); }
+      if (combo === 3) { restartAnim($('perfect')); setTimeout(sfx.combo, 80); vib([30, 30, 30]); }
+      bumpScore();
+    } else if (h.type === 'bad') {
+      combo = 0;
+      score = Math.max(0, score - 2);
+      popup(h.el, '-2', 'bad');
+      burst(h.el, ['💢', '💦']);
+      sfx.bad(); vib(140);
+      board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
+      bumpScore();
+    } else if (h.type === 'cart') {
+      endAt += TYPES.cart.sec * 1000;
+      popup(h.el, '+3초', 'time');
+      burst(h.el, ['🧺', '⏱️', '✨']);
+      sfx.cart(); vib([20, 20]);
+    }
+    renderCombo();
+    h.timer = setTimeout(() => hide(h), 260);
   }
 
-  function effect(el) {
-    const pop = document.createElement('div');
-    pop.className = 'pop';
-    pop.textContent = '+1';
-    el.appendChild(pop);
-    setTimeout(() => pop.remove(), 650);
-    const icons = ['✨', '💛', '⭐'];
-    for (let k = 0; k < 4; k++) {
+  function miss(el) {
+    if (el) popup(el, combo > 0 ? '콤보 끊김' : 'MISS', 'miss');
+    if (combo > 0) { combo = 0; renderCombo(); }
+    sfx.miss();
+  }
+
+  function popup(el, text, cls) {
+    const p = document.createElement('div');
+    p.className = 'pop ' + (cls || '');
+    p.textContent = text;
+    el.appendChild(p);
+    setTimeout(() => p.remove(), 720);
+  }
+  function burst(el, icons) {
+    const ring = document.createElement('div');
+    ring.className = 'ring';
+    el.appendChild(ring);
+    setTimeout(() => ring.remove(), 460);
+    const n = icons.length + 1;
+    for (let k = 0; k < n; k++) {
       const s = document.createElement('div');
       s.className = 'sparkle';
       s.textContent = icons[k % icons.length];
-      const ang = (Math.PI * 2 * k) / 4 + Math.random();
-      s.style.left = '40%'; s.style.top = '40%';
-      s.style.setProperty('--dx', Math.cos(ang) * 40 + 'px');
-      s.style.setProperty('--dy', Math.sin(ang) * 40 + 'px');
+      const ang = (Math.PI * 2 * k) / n + Math.random() * .6;
+      const d = 34 + Math.random() * 16;
+      s.style.left = '38%'; s.style.top = '38%';
+      s.style.setProperty('--dx', Math.cos(ang) * d + 'px');
+      s.style.setProperty('--dy', Math.sin(ang) * d + 'px');
       el.appendChild(s);
-      setTimeout(() => s.remove(), 520);
+      setTimeout(() => s.remove(), 560);
     }
   }
 
@@ -536,31 +1076,57 @@
     timeEl.textContent = '0';
     timebar.style.transform = 'scaleX(0)';
     resetBoard();
+    sfx.end();
+
+    const prevBest = +store.get('rbc-best') || 0;
+    const isNew = score > prevBest;
+    const best = Math.max(prevBest, score);
+    if (isNew) store.set('rbc-best', best);
+    renderBest();
+
     setTimeout(() => {
-      if (score >= GOAL) {
-        $('winScore').textContent = score;
-        show('screen-win');
-      } else {
-        $('loseScore').textContent = score;
-        $('needMore').textContent = (GOAL - score) + '점';
-        show('screen-lose');
-      }
-    }, 450);
+      document.body.classList.remove('turndown');
+      let ti = 0;
+      TITLES.forEach((t, i) => { if (score >= t.min) ti = i; });
+      const t = TITLES[ti];
+      $('rankIcon').textContent = t.icon;
+      $('rankName').textContent = t.name;
+      $('finalScore').textContent = score;
+      $('bestScore').textContent = best;
+      $('newBest').classList.toggle('show', isNew && score > 0);
+      $('cRank').textContent = `${t.icon} ${t.name} 등급 혜택`;
+      $('cTitle').textContent = t.coupon;
+      $('cDetail').textContent = t.detail;
+      const c = $('coupon'); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+
+      const n = Math.min(DECOR.length, Math.floor(score / DECO_STEP));
+      setDecor(resultRoom, n, false);
+      $('roomCaption').innerHTML = n === DECOR.length
+        ? '✨ <b>객실 완성!</b> VIP 고객 체크인 준비 끝!'
+        : `객실 완성도 <b>${n}/${DECOR.length}</b> · ${DECOR.length * DECO_STEP}점이면 완성돼요`;
+      const next = TITLES[ti + 1];
+      $('nextHint').innerHTML = next
+        ? `<b>${next.min - score}점</b> 더 모으면 <b>${next.icon} ${next.name}</b> 칭호! · 최고 콤보 ${maxCombo}`
+        : `최고 칭호 달성! 👏 · 최고 콤보 ${maxCombo}`;
+      show('screen-result');
+    }, 600);
   }
 
   $('startBtn').addEventListener('click', startGame);
-  document.querySelectorAll('.retry').forEach(b => b.addEventListener('click', () => {
-    clearTimeout(cdTimer);
-    startGame();
-  }));
+  $('retryBtn').addEventListener('click', startGame);
 
-  // 더블탭 확대 방지 (iOS)
-  let lastTouch = 0;
-  document.addEventListener('touchend', e => {
-    const now = Date.now();
-    if (now - lastTouch < 300) e.preventDefault();
-    lastTouch = now;
-  }, { passive: false });
+  // 다른 앱으로 전환 등으로 화면이 숨겨지면 게임을 끝까지 흘려보내지 않도록 시작 화면으로
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && (playing || $('countdown').classList.contains('show'))) {
+      playing = false;
+      clearTimeout(cdTimer); clearTimeout(spawnTimer); cancelAnimationFrame(rafId);
+      $('countdown').classList.remove('show');
+      resetBoard();
+      document.body.classList.remove('turndown');
+      setBodyStage(0);
+      show('screen-start');
+    }
+  });
 })();
 </script>
 </body>
