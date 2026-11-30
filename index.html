@@ -113,6 +113,13 @@
     display: flex; align-items: center; justify-content: center;
   }
   .mute-btn:active { transform: scale(.92); }
+  .mute-btn.left { right: auto; left: 12px; }
+  .mute-btn.off { opacity: .55; border-color: #6b7390; }
+  .mute-btn.off::after {
+    content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 3px; margin-top: -1.5px;
+    background: #ff5a6a; border-radius: 2px; transform: rotate(-45deg);
+  }
+  .sound-credit { text-align: center; font-size: 10.5px; color: rgba(207,214,234,.6); margin-top: 10px; line-height: 1.5; }
 
   /* ---------- 시작 화면 ---------- */
   .start-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 8px 0 14px; }
@@ -454,11 +461,84 @@
   .next-hint { font-size: 13px; color: #cfd6ea; }
   .next-hint b { color: var(--gold-300); }
   .result-actions { width: 100%; display: flex; flex-direction: column; gap: 14px; margin-top: 4px; }
+
+  /* ---------- 블랙컨슈머 / 폭탄 가방 ---------- */
+  .hole.up.t-black .frame { box-shadow: 0 0 0 2px #8b1e3f, 0 0 16px 4px rgba(200,30,70,.65); }
+  .hole.up.t-bomb .frame { animation: bombGlow .3s ease-in-out infinite alternate; }
+  @keyframes bombGlow { from { box-shadow: 0 0 0 2px #ff9a3d, 0 0 8px 2px rgba(255,120,40,.5); } to { box-shadow: 0 0 0 2px #ffd23f, 0 0 20px 6px rgba(255,90,30,.85); } }
+  .hole.up.t-bomb .char svg { animation: jitter .15s linear infinite; }
+  @keyframes jitter { 25% { transform: translate(-1px, 1px) rotate(-1.5deg); } 75% { transform: translate(1px, -1px) rotate(1.5deg); } }
+  .spark { transform-box: fill-box; transform-origin: center; animation: sparkPulse .25s ease-in-out infinite alternate; }
+  @keyframes sparkPulse { from { transform: scale(.7) rotate(0); } to { transform: scale(1.2) rotate(30deg); } }
+
+  .complain { opacity: 0; }
+  .complain.show { animation: perfect 1.1s ease-out forwards; }
+  .complain .t1 {
+    font-size: clamp(32px, 11vw, 46px); font-weight: 900;
+    color: #ff4d5e;
+    -webkit-text-stroke: 2px #fff;
+    filter: drop-shadow(0 4px 0 #3a0610) drop-shadow(0 0 16px rgba(255,40,60,.8));
+  }
+  .complain .t2 { font-size: 15px; font-weight: 800; color: #fff; background: rgba(120,10,30,.9); padding: 5px 14px; border-radius: 999px; margin-top: 6px; }
+
+  .flash { position: fixed; inset: 0; z-index: 35; pointer-events: none; opacity: 0; }
+  .flash.red { background: radial-gradient(ellipse at center, rgba(255,40,60,.25), rgba(255,0,30,.75)); }
+  .flash.white { background: #fff7d6; }
+  .flash.red.show { animation: flashRed .55s ease-out; }
+  .flash.white.show { animation: flashWhite .5s ease-out; }
+  @keyframes flashRed { 0% { opacity: 0; } 15% { opacity: 1; } 35% { opacity: .2; } 50% { opacity: .8; } 100% { opacity: 0; } }
+  @keyframes flashWhite { 0% { opacity: .95; } 100% { opacity: 0; } }
+
+  .app.quake { animation: quake .9s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes quake {
+    10% { transform: translate(-14px, 8px) rotate(-2deg); } 20% { transform: translate(16px, -10px) rotate(2deg); }
+    30% { transform: translate(-18px, 6px) rotate(-1.5deg); } 40% { transform: translate(14px, 10px) rotate(1.5deg); }
+    55% { transform: translate(-9px, -6px) rotate(-1deg); } 70% { transform: translate(6px, 4px); } 85% { transform: translate(-3px, -2px); }
+  }
+  .hole.fly { animation: fly 1s cubic-bezier(.25,.6,.5,1) forwards; z-index: 8; }
+  @keyframes fly {
+    0% { transform: none; }
+    15% { transform: translate(calc(var(--tx) * .08), calc(var(--ty) * .08 - 30px)) rotate(calc(var(--rot) * .1)) scale(1.08); }
+    100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(.5); opacity: 0; }
+  }
+
+  .boom-fx { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 40; pointer-events: none; display: none; }
+  .boom-fx.show { display: block; }
+  .boom-fx .burst { position: absolute; width: 260px; height: 260px; left: -130px; top: -130px; animation: burstPop 1.5s ease-out forwards; }
+  @keyframes burstPop {
+    0% { transform: scale(0) rotate(-30deg); opacity: 1; }
+    18% { transform: scale(1.25) rotate(8deg); }
+    30% { transform: scale(1) rotate(0); }
+    80% { opacity: 1; transform: scale(1.05); }
+    100% { opacity: 0; transform: scale(1.4); }
+  }
+  .boom-fx .puff {
+    position: absolute; left: -28px; top: -28px; width: 56px; height: 56px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #efe6d2);
+    border: 3px solid #0f1d3d;
+    animation: puff 1.3s ease-out forwards;
+  }
+  @keyframes puff { 0% { transform: translate(0,0) scale(.2); opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(var(--s)); opacity: 0; } }
+  .boom-fx .bit { position: absolute; left: -14px; top: -14px; font-size: 26px; animation: puff 1.2s ease-out forwards; }
+
+  .boom-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 10px 0 20px; }
+  .boom-emoji { font-size: 72px; line-height: 1; animation: boomIn .6s cubic-bezier(.2,1.6,.5,1); }
+  @keyframes boomIn { from { transform: scale(0) rotate(-40deg); } }
+  .dizzy { width: 40vw; max-width: 170px; position: relative; animation: dizzy 1.6s ease-in-out infinite; }
+  .dizzy svg { width: 100%; display: block; }
+  .dizzy .face-normal { display: none; }
+  .dizzy .face-hit { display: inline; }
+  .dizzy::before { content: "💫"; position: absolute; left: -6%; top: 0; font-size: 30px; animation: float 1.2s ease-in-out infinite; }
+  .dizzy::after { content: "🩹"; position: absolute; right: 10%; top: 30%; font-size: 26px; transform: rotate(20deg); }
+  @keyframes dizzy { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+  .boom-ask { font-size: 22px; font-weight: 800; color: #fff; }
+  .boom-note { font-size: 14px; line-height: 1.7; color: #cfd6ea; }
 </style>
 </head>
 <body>
 <div class="app">
-  <button class="mute-btn" id="muteBtn" aria-label="소리 켜기/끄기">🔊</button>
+  <button class="mute-btn left" id="musicBtn" aria-label="음악 끄기">🎵</button>
+  <button class="mute-btn" id="sfxBtn" aria-label="효과음 끄기">🔔</button>
 
   <!-- 시작 화면 -->
   <section class="screen active scroll" id="screen-start">
@@ -480,6 +560,7 @@
       <div class="best-line" id="bestLine"></div>
     </div>
     <button class="btn" id="startBtn">체크인 준비 시작</button>
+    <div class="sound-credit">🎵 음악 끄기 · 🔔 효과음 끄기는 위쪽 버튼으로<br>배경 음악·효과음: Web Audio로 직접 만든 오리지널 사운드 (외부 음원 없음)</div>
   </section>
 
   <!-- 게임 화면 -->
@@ -500,8 +581,27 @@
       <div class="overlay countdown" id="countdown"></div>
       <div class="overlay announce" id="announce"><div class="t1"></div><div class="t2"></div></div>
       <div class="overlay perfect" id="perfect"><div class="t1">PERFECT SERVICE!</div><div class="t2">콤보 보너스 · 점수 2배</div></div>
+      <div class="overlay complain" id="complain"><div class="t1">컴플레인 폭발!</div><div class="t2">블랙컨슈머 -3점 · 콤보 초기화</div></div>
     </div>
   </section>
+
+  <!-- 폭탄 게임 오버 화면 -->
+  <section class="screen scroll" id="screen-boom">
+    <div class="brand">ROOM BY CONCIERGE</div>
+    <div class="boom-body">
+      <div class="boom-emoji">💥</div>
+      <div class="dizzy" id="dizzyChar"></div>
+      <h1>호텔이 폭파됐어요!</h1>
+      <div class="boom-ask">다시 오픈할까요?</div>
+      <div class="boom-note">💣 폭탄 가방은 누르면 안 돼요!<br><span id="boomScore"></span></div>
+    </div>
+    <div class="result-actions"><button class="btn" id="boomRetryBtn">다시 하기</button></div>
+  </section>
+
+  <!-- 화면 효과 -->
+  <div class="flash red" id="redFlash"></div>
+  <div class="flash white" id="whiteFlash"></div>
+  <div class="boom-fx" id="boomFx"></div>
 
   <!-- 결과 화면 -->
   <section class="screen scroll" id="screen-result">
@@ -545,11 +645,13 @@
   const DECO_STEP = 5;        // 5점마다 장식 하나
   const MAX_CARTS = 2;        // 한 판에 나오는 하우스키핑 카트 최대 수
   const HOME_STAGES = [
-    { name: '로비',     icon: '🛎️', en: 'LOBBY',        spawn: 900, stay: 1250, multi: .10, w: [76, 10, 14] },
-    { name: '디럭스층', icon: '🛋️', en: 'DELUXE FLOOR', spawn: 680, stay: 1000, multi: .25, w: [68, 13, 19] },
-    { name: '스위트층', icon: '👑', en: 'SUITE FLOOR',  spawn: 500, stay: 820,  multi: .40, w: [60, 15, 25] },
+    // w: 등장 비율 [하트, VIP, 불만 고객, 블랙컨슈머, 폭탄 가방] — 폭탄은 후반으로 갈수록 자주
+    { name: '로비',     icon: '🛎️', en: 'LOBBY',        spawn: 900, stay: 1250, multi: .10, w: [72, 10, 11, 5, 2] },
+    { name: '디럭스층', icon: '🛋️', en: 'DELUXE FLOOR', spawn: 680, stay: 1000, multi: .25, w: [62, 12, 14, 7, 5] },
+    { name: '스위트층', icon: '👑', en: 'SUITE FLOOR',  spawn: 500, stay: 820,  multi: .40, w: [53, 13, 16, 9, 9] },
   ];
-  const TURNDOWN_PACE = { spawn: 450, stay: 780, multi: .45, w: [60, 18, 22] };
+  const TURNDOWN_PACE = { spawn: 450, stay: 780, multi: .45, w: [52, 16, 14, 8, 10] };
+  const WEIGHTED = ['heart', 'vip', 'bad', 'black', 'bomb'];
   const TITLES = [
     { min: 0,  name: '벨보이',          icon: '🧳', coupon: '라운지 웰컴 드링크 1잔 무료', detail: '체크인 고객 전용 웰컴 서비스' },
     { min: 25, name: '프런트',          icon: '🛎️', coupon: '디럭스 애니버서리 패키지 10% 할인', detail: '기념일 객실 데코 포함' },
@@ -561,6 +663,8 @@
     vip:   { name: 'VIP 손님', pts: 3 },
     bad:   { name: '불만 고객', pts: -2 },
     cart:  { name: '하우스키핑 카트', sec: 3 },
+    black: { name: '블랙컨슈머', pts: -3 },
+    bomb:  { name: '폭탄 가방' },
   };
 
   const $ = id => document.getElementById(id);
@@ -653,6 +757,58 @@
   <text x="78" y="26" text-anchor="middle" font-size="16" font-weight="900" fill="#062a22" font-family="Arial, sans-serif">+3</text>
 </svg>`;
     },
+    black() {
+      // 블랙컨슈머: 검은 선글라스 + 화난 이모지 얼굴
+      return `<svg viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg">
+  <path d="M10 124 Q12 90 50 87 Q88 90 90 124 Z" fill="#14141c"/>
+  <path d="M40 88 L50 104 L60 88 Z" fill="#2b2b36"/>
+  <path d="M47 92 L53 92 L55 114 L50 119 L45 114 Z" fill="#c81d43"/>
+  <circle cx="50" cy="56" r="29" fill="#ff7a45" stroke="#c4421a" stroke-width="2"/>
+  <ellipse cx="50" cy="46" rx="22" ry="14" fill="#ffb347" opacity=".45"/>
+  <path d="M27 40 L45 47" stroke="#3a1206" stroke-width="4" stroke-linecap="round"/>
+  <path d="M73 40 L55 47" stroke="#3a1206" stroke-width="4" stroke-linecap="round"/>
+  <path d="M24 50 Q24 47 27 47 L45 48 Q48 48 47 52 L45 60 Q44 63 40 63 L30 63 Q26 63 25 59 Z" fill="#050508"/>
+  <path d="M76 50 Q76 47 73 47 L55 48 Q52 48 53 52 L55 60 Q56 63 60 63 L70 63 Q74 63 75 59 Z" fill="#050508"/>
+  <path d="M46 51 L54 51" stroke="#050508" stroke-width="3"/>
+  <path d="M29 51 L36 51" stroke="#fff" stroke-width="2" opacity=".55" stroke-linecap="round"/>
+  <path d="M58 51 L65 51" stroke="#fff" stroke-width="2" opacity=".55" stroke-linecap="round"/>
+  <path d="M37 76 Q50 66 63 76 L60 79 Q50 72 40 79 Z" fill="#3a1206"/>
+  <path d="M42 75 L58 75" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+  <g transform="translate(80 20)" stroke="#ff2a3d" stroke-width="3.5" stroke-linecap="round" fill="none">
+    <path d="M-7 -2 Q-2 -2 -2 -7"/><path d="M7 -2 Q2 -2 2 -7"/><path d="M-7 2 Q-2 2 -2 7"/><path d="M7 2 Q2 2 2 7"/>
+  </g>
+  <g transform="translate(14 18) rotate(-15)">
+    <path d="M-8 -5 L4 -9 L4 9 L-8 5 Z" fill="#ffd23f" stroke="#7a5a00" stroke-width="1.5" stroke-linejoin="round"/>
+    <rect x="-12" y="-4" width="5" height="8" rx="1" fill="#e5c46f" stroke="#7a5a00" stroke-width="1.2"/>
+    <path d="M8 -6 Q12 0 8 6 M11 -9 Q17 0 11 9" stroke="#ff2a3d" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>`;
+    },
+    bomb() {
+      // 폭탄 가방: 귀여운 만화풍 폭탄이 올라탄 서류가방
+      return `<svg viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg">
+  <rect x="12" y="74" width="76" height="44" rx="7" fill="#6b3f22" stroke="#3b200f" stroke-width="2.5"/>
+  <path d="M38 74 L38 68 Q38 64 42 64 L58 64 Q62 64 62 68 L62 74" fill="none" stroke="#3b200f" stroke-width="4"/>
+  <path d="M12 92 L88 92" stroke="#3b200f" stroke-width="2"/>
+  <rect x="24" y="88" width="9" height="9" rx="2" fill="#e5c46f" stroke="#a37e2c"/>
+  <rect x="67" y="88" width="9" height="9" rx="2" fill="#e5c46f" stroke="#a37e2c"/>
+  <circle cx="50" cy="44" r="25" fill="#1d1d2b" stroke="#000" stroke-width="2"/>
+  <ellipse cx="41" cy="34" rx="7" ry="4.5" fill="#fff" opacity=".45" transform="rotate(-35 41 34)"/>
+  <rect x="58" y="14" width="12" height="9" rx="2" fill="#4a4a5c" transform="rotate(35 64 18)"/>
+  <path d="M68 13 Q74 4 82 8" fill="none" stroke="#c9a14a" stroke-width="3" stroke-linecap="round"/>
+  <g class="spark">
+    <path d="M84 2 L86 7 L91 8 L86 10 L84 15 L82 10 L77 8 L82 7 Z" fill="#ffd23f" stroke="#ff7a1a" stroke-width="1"/>
+  </g>
+  <ellipse cx="42" cy="47" rx="3.2" ry="4.2" fill="#fff"/><ellipse cx="58" cy="47" rx="3.2" ry="4.2" fill="#fff"/>
+  <circle cx="42.5" cy="48" r="1.8" fill="#1d1d2b"/><circle cx="58.5" cy="48" r="1.8" fill="#1d1d2b"/>
+  <path d="M44 57 Q47 55 50 57 Q53 59 56 57" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <path d="M68 38 Q71 43 68 46 Q65 43 68 38 Z" fill="#8fd3ff"/>
+  <g transform="translate(6 30)">
+    <rect x="0" y="0" width="24" height="13" rx="6" fill="#fff" stroke="#ff5a2a" stroke-width="1.5"/>
+    <text x="12" y="9.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="#ff5a2a" font-family="Arial, sans-serif">째깍</text>
+  </g>
+</svg>`;
+    },
   };
 
   // 시작 화면 범례
@@ -661,6 +817,8 @@
     ['vip', 'VIP 손님<br><small>빨리 사라져요</small>', '+3점', ''],
     ['bad', '불만 고객<br><small>누르지 마세요</small>', '-2점', 'minus'],
     ['cart', '하우스키핑 카트', '+3초', 'time'],
+    ['black', '블랙컨슈머<br><small>컴플레인 폭발!</small>', '-3점', 'minus'],
+    ['bomb', '폭탄 가방<br><small>째깍째깍…</small>', '즉시 게임 오버', 'minus'],
   ].map(([t, nm, pt, cls]) => `<div class="item"><div class="ic">${SVG[t]()}</div><div><div class="nm">${nm}</div><div class="pt ${cls}">${pt}</div></div></div>`).join('');
 
   // =====================================================================
@@ -740,22 +898,51 @@
   // =====================================================================
   // 사운드 (Web Audio로 직접 합성 — 외부 파일 없음)
   // =====================================================================
-  let actx = null, master = null;
-  let muted = store.get('rbc-muted') === '1';
-  const muteBtn = $('muteBtn');
-  function renderMute() { muteBtn.textContent = muted ? '🔇' : '🔊'; }
+  // 버스 구조: 효과음(sfxBus) / 음악(musicBus → musicFade) → master, 둘 다 리버브로 일부 전송
+  let actx = null, master = null, sfxBus = null, musicBus = null, musicFade = null, reverb = null, noiseBuf = null;
+  let sfxMuted = (store.get('rbc-sfx-muted') ?? store.get('rbc-muted')) === '1';
+  let musicMuted = store.get('rbc-music-muted') === '1';
+  const sfxBtn = $('sfxBtn'), musicBtn = $('musicBtn');
+  function renderMute() {
+    sfxBtn.classList.toggle('off', sfxMuted);
+    musicBtn.classList.toggle('off', musicMuted);
+    sfxBtn.setAttribute('aria-label', sfxMuted ? '효과음 켜기' : '효과음 끄기');
+    musicBtn.setAttribute('aria-label', musicMuted ? '음악 켜기' : '음악 끄기');
+  }
   renderMute();
+
+  function makeImpulse(sec, decay) {
+    const len = Math.floor(actx.sampleRate * sec), buf = actx.createBuffer(2, len, actx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+    return buf;
+  }
   function initAudio() {
     if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     actx = new AC();
-    master = actx.createGain();
-    master.gain.value = .55;
-    master.connect(actx.destination);
+    master = actx.createGain(); master.gain.value = .7;
+    const comp = actx.createDynamicsCompressor();
+    comp.threshold.value = -10; comp.ratio.value = 4;
+    master.connect(comp); comp.connect(actx.destination);
+    reverb = actx.createConvolver(); reverb.buffer = makeImpulse(3.2, 3);
+    const rvOut = actx.createGain(); rvOut.gain.value = .5;
+    reverb.connect(rvOut); rvOut.connect(master);
+    sfxBus = actx.createGain(); sfxBus.gain.value = sfxMuted ? 0 : 1; sfxBus.connect(master);
+    musicFade = actx.createGain(); musicFade.gain.value = 0; musicFade.connect(master);
+    musicBus = actx.createGain(); musicBus.gain.value = musicMuted ? 0 : .42; musicBus.connect(musicFade);
+    const mSend = actx.createGain(); mSend.gain.value = .18; musicFade.connect(mSend); mSend.connect(reverb);
+    noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
+    const nd = noiseBuf.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
   }
-  function tone(freq, dur, { type = 'sine', gain = .3, delay = 0, slide = 0 } = {}) {
-    if (muted || !actx) return;
+  const canSfx = () => actx && !sfxMuted;
+
+  function tone(freq, dur, { type = 'sine', gain = .3, delay = 0, slide = 0, out } = {}) {
+    if (!canSfx()) return;
     const t = actx.currentTime + delay;
     const o = actx.createOscillator(), g = actx.createGain();
     o.type = type;
@@ -764,9 +951,28 @@
     g.gain.setValueAtTime(.0001, t);
     g.gain.exponentialRampToValueAtTime(gain, t + .005);
     g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(g); g.connect(master);
+    o.connect(g); g.connect(out || sfxBus);
     o.start(t); o.stop(t + dur + .05);
   }
+  // 노이즈 버스트 (필터 + 엔벨로프)
+  function noise(t, dur, { type = 'lowpass', f = 1000, f2 = 0, q = .7, gain = .3, attack = .003, out } = {}) {
+    const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const flt = actx.createBiquadFilter(); flt.type = type; flt.Q.value = q;
+    flt.frequency.setValueAtTime(f, t);
+    if (f2) flt.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + attack);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    src.connect(flt); flt.connect(g); g.connect(out || sfxBus);
+    src.start(t, Math.random()); src.stop(t + dur + .05);
+  }
+  function distCurve(k) {
+    const n = 1024, c = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; c[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
+    return c;
+  }
+
   const sfx = {
     bell()  { [[1318, .32], [2637, .14], [3951, .07], [5274, .035]].forEach(([f, g]) => tone(f, 1.1, { gain: g })); },
     vip()   { sfx.bell(); [[1760, .28], [3520, .1]].forEach(([f, g]) => tone(f, 1.2, { gain: g, delay: .12 })); },
@@ -778,14 +984,229 @@
     stage() { tone(988, .2, { type: 'triangle', gain: .18 }); tone(1480, .3, { type: 'triangle', gain: .18, delay: .12 }); },
     night() { [660, 554, 440].forEach((f, i) => tone(f, .5, { gain: .16, delay: i * .14 })); },
     deco()  { tone(2093, .3, { gain: .06 }); tone(2637, .35, { gain: .05, delay: .06 }); },
+    tick()  { tone(2400, .03, { type: 'square', gain: .06 }); tone(1200, .03, { type: 'square', gain: .04, delay: .12 }); },
     end()   { [784, 988, 1175, 1568].forEach((f, i) => tone(f, .55, { gain: .2, delay: i * .12 })); },
+
+    // 블랙컨슈머: 짧은 경고 사이렌 (위아래로 두 번 출렁)
+    siren() {
+      if (!canSfx()) return;
+      const t = actx.currentTime, dur = .95;
+      const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = .8;
+      const g = actx.createGain();
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(.22, t + .03);
+      g.gain.setValueAtTime(.22, t + dur - .12);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      bp.connect(g); g.connect(sfxBus);
+      [['sawtooth', 0], ['square', 7]].forEach(([type, det]) => {
+        const o = actx.createOscillator(); o.type = type; o.detune.value = det * 100 / 7;
+        o.frequency.setValueAtTime(700, t);
+        for (let k = 0; k < 2; k++) {
+          o.frequency.linearRampToValueAtTime(1350, t + k * .45 + .22);
+          o.frequency.linearRampToValueAtTime(700, t + k * .45 + .45);
+        }
+        o.connect(bp); o.start(t); o.stop(t + dur + .05);
+      });
+    },
+
+    // 폭탄 가방: 묵직한 쾅 + 유리 깨짐 + 길게 사라지는 잔향
+    boom() {
+      if (!canSfx()) return;
+      const t = actx.currentTime;
+      const out = actx.createGain(); out.gain.value = 1; out.connect(sfxBus);
+      const wet = actx.createGain(); wet.gain.value = .9; out.connect(wet); wet.connect(reverb);
+
+      // 1) 낮고 묵직한 쾅: 서브 베이스가 급강하 + 살짝 찌그러뜨린 펀치
+      const o = actx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(32, t + .9);
+      const sh = actx.createWaveShaper(); sh.curve = distCurve(18);
+      const og = actx.createGain();
+      og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(.95, t + .008); og.gain.exponentialRampToValueAtTime(.0001, t + 1.8);
+      o.connect(sh); sh.connect(og); og.connect(out); o.start(t); o.stop(t + 1.9);
+      // 폭풍: 넓은 대역 노이즈가 어두워지며 사라짐
+      noise(t, 2.4, { f: 4000, f2: 90, gain: .85, attack: .004, out });
+      // 땅울림: 아주 낮은 럼블이 오래 남음
+      noise(t + .05, 3.6, { f: 160, f2: 50, q: 1.2, gain: .5, attack: .15, out });
+
+      // 2) 유리 깨지는 소리: 날카로운 크랙 + 흩어지는 유리 파편 수십 개
+      noise(t + .06, .35, { type: 'highpass', f: 3500, gain: .35, attack: .002, out });
+      noise(t + .1, .9, { type: 'bandpass', f: 6500, f2: 4000, q: 2, gain: .16, out });
+      for (let i = 0; i < 46; i++) {
+        const st = .08 + Math.pow(Math.random(), 1.6) * 1.3;
+        const f = 2600 + Math.random() * 6500;
+        const d = .04 + Math.random() * .22;
+        tone(f, d, { type: Math.random() < .5 ? 'sine' : 'triangle', gain: .02 + Math.random() * .06, delay: st, out });
+        if (Math.random() < .4) tone(f * 1.51, d * .7, { gain: .015 + Math.random() * .03, delay: st, out });
+      }
+      // 3) 잔향은 reverb(3초 이상)가 맡고, 끝에 멀리서 무너지는 잔해 소리
+      for (let k = 0; k < 6; k++) noise(t + .5 + k * .22 + Math.random() * .1, .3, { type: 'bandpass', f: 300 + Math.random() * 600, q: 1.5, gain: .12 - k * .015, out });
+    },
   };
-  muteBtn.addEventListener('click', () => {
-    muted = !muted;
-    store.set('rbc-muted', muted ? '1' : '0');
-    renderMute();
-    initAudio();
-    if (!muted) sfx.bell();
+
+  // =====================================================================
+  // 배경 음악: 호텔 라운지 스윙 재즈 (오리지널 진행·멜로디, 코드로 합성)
+  // =====================================================================
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const Q = { maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], d7: [0, 4, 7, 10] };
+  // 8마디: Cmaj7 A7 Dm7 G7 | Em7 A7 Dm7 G7
+  const CHORDS = [[48, 'maj7'], [45, 'd7'], [50, 'm7'], [43, 'd7'], [52, 'm7'], [45, 'd7'], [50, 'm7'], [43, 'd7']];
+  // 비브라폰 멜로디 [박 위치, MIDI 음, 길이(박)] — 스윙 8분음표는 .67 박
+  const MELODY = [
+    [0, 76, 1.5], [1.67, 74, .33], [2, 72, 1], [3, 71, 1],
+    [4, 73, 1.5], [5.67, 76, .33], [6, 79, 1.5],
+    [8, 77, 1], [9, 76, .67], [9.67, 74, .33], [10, 72, 1.5],
+    [12, 71, 1], [13, 74, 1], [14, 77, 1.5], [15.67, 76, .33],
+    [16, 79, 2], [18.67, 74, .33], [19, 76, 1],
+    [20, 73, 1], [21, 76, .67], [21.67, 79, .33], [22, 81, 1.5],
+    [24, 77, 1], [25, 74, 1], [26, 72, .67], [26.67, 69, .33], [27, 72, 1],
+    [28, 71, 1.5], [29.67, 74, .33], [30, 67, 2],
+  ];
+  const MEL_MAP = {};
+  MELODY.forEach(([b, m, d]) => { (MEL_MAP[Math.round(b * 3)] ||= []).push([m, d]); });
+  const TICKS_PER_BAR = 12, LOOP_TICKS = TICKS_PER_BAR * CHORDS.length;
+
+  const music = {
+    playing: false, bpm: 132, tick: 0, next: 0, timer: 0, loops: 0,
+    start() {
+      if (!actx) return;
+      this.stop(true);
+      this.playing = true; this.bpm = 132; this.tick = 0; this.loops = 0;
+      this.next = actx.currentTime + .08;
+      musicFade.gain.cancelScheduledValues(actx.currentTime);
+      musicFade.gain.setValueAtTime(musicFade.gain.value, actx.currentTime);
+      musicFade.gain.linearRampToValueAtTime(1, actx.currentTime + .3);
+      this.timer = setInterval(() => this.schedule(), 25);
+    },
+    stop(instant) {
+      clearInterval(this.timer);
+      this.playing = false;
+      if (!actx) return;
+      const t = actx.currentTime;
+      musicFade.gain.cancelScheduledValues(t);
+      musicFade.gain.setValueAtTime(musicFade.gain.value, t);
+      musicFade.gain.linearRampToValueAtTime(0, t + (instant ? .05 : .25));
+    },
+    setFast(fast) { this.bpm = fast ? 176 : 132; },
+    schedule() {
+      while (this.playing && this.next < actx.currentTime + .12) {
+        this.play(this.tick, this.next);
+        this.next += 60 / this.bpm / 3;
+        this.tick = (this.tick + 1) % LOOP_TICKS;
+        if (this.tick === 0) this.loops++;
+      }
+    },
+    play(tk, t) {
+      const beatLen = 60 / this.bpm;
+      const bar = Math.floor(tk / TICKS_PER_BAR), pos = tk % TICKS_PER_BAR;
+      const [root, q] = CHORDS[bar], iv = Q[q];
+      const [nRoot] = CHORDS[(bar + 1) % CHORDS.length];
+      const fast = this.bpm > 150;
+
+      // 워킹 베이스 (4분음표)
+      if (pos % 3 === 0) {
+        const beat = pos / 3;
+        const r = root - 12;
+        const m = beat === 0 ? r : beat === 1 ? r + iv[1] : beat === 2 ? r + 7 : (nRoot - 12) + (bar % 2 ? -1 : 1);
+        mBass(t, mtof(m), beatLen * .9);
+      }
+      // 라이드 심벌: 딩, 딩-다 딩, 딩-다
+      if ([0, 3, 5, 6, 9, 11].includes(pos)) mRide(t, pos === 5 || pos === 11 ? .035 : .05);
+      // 하이햇 (2, 4박)
+      if (pos === 3 || pos === 9) mHat(t);
+      // 가벼운 킥 (1박) — 턴다운에선 2·4박도
+      if (pos === 0 || (fast && pos === 6)) mKick(t);
+      // 일렉 피아노 컴핑 (찰스턴 리듬, 마디마다 변주)
+      const comp = bar % 2 === 0 ? [0, 5] : [2, 8];
+      if (comp.includes(pos)) {
+        let notes = [root + 12 + iv[1], root + 12 + iv[3], root + 12 + 14, root + 12 + 7];
+        notes = notes.map(n => (n > 76 ? n - 12 : n));
+        mKeys(t, notes, pos === 0 ? beatLen * .5 : beatLen * 1.3);
+      }
+      // 비브라폰 멜로디 (두 번째 반복부터 한 옥타브 위 장식음 추가)
+      (MEL_MAP[tk] || []).forEach(([m, d]) => {
+        mVibes(t, mtof(m), d * beatLen);
+        if (this.loops % 2 === 1) mVibes(t, mtof(m + 12), d * beatLen, .025);
+      });
+    },
+  };
+  function env(g, t, peak, a, dur) {
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + a);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  }
+  function mBass(t, f, dur) {
+    const o = actx.createOscillator(), o2 = actx.createOscillator(), lp = actx.createBiquadFilter(), g = actx.createGain();
+    o.type = 'triangle'; o2.type = 'sine';
+    o.frequency.value = f; o2.frequency.value = f;
+    lp.type = 'lowpass'; lp.frequency.value = 700;
+    env(g, t, .55, .012, dur);
+    o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(musicBus);
+    o.start(t); o2.start(t); o.stop(t + dur + .05); o2.stop(t + dur + .05);
+  }
+  function mKeys(t, notes, dur) {
+    notes.forEach(m => {
+      const f = mtof(m);
+      const o = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o2.type = 'triangle';
+      o.frequency.value = f; o2.frequency.value = f * 2; o2.detune.value = 4;
+      const g2 = actx.createGain(); g2.gain.value = .25;
+      env(g, t, .055, .012, dur + .4);
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(musicBus);
+      o.start(t); o2.start(t); o.stop(t + dur + .5); o2.stop(t + dur + .5);
+    });
+  }
+  function mVibes(t, f, dur, peak = .09) {
+    const o = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain(), g2 = actx.createGain();
+    o.type = 'sine'; o2.type = 'sine';
+    o.frequency.value = f; o2.frequency.value = f * 4;
+    g2.gain.value = .12;
+    // 비브라폰 특유의 떨림 (트레몰로)
+    const lfo = actx.createOscillator(), lg = actx.createGain();
+    lfo.frequency.value = 5.5; lg.gain.value = peak * .25;
+    lfo.connect(lg); lg.connect(g.gain);
+    env(g, t, peak, .006, Math.max(.5, dur + .8));
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(musicBus);
+    const end = t + Math.max(.5, dur + .8) + .05;
+    [o, o2, lfo].forEach(x => { x.start(t); x.stop(end); });
+  }
+  function mRide(t, peak) {
+    const src = actx.createBufferSource(); src.buffer = noiseBuf;
+    const hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6500;
+    const bp = actx.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 9000; bp.gain.value = 6;
+    const g = actx.createGain(); env(g, t, peak, .002, .45);
+    src.connect(hp); hp.connect(bp); bp.connect(g); g.connect(musicBus);
+    src.start(t, Math.random()); src.stop(t + .5);
+  }
+  function mHat(t) {
+    const src = actx.createBufferSource(); src.buffer = noiseBuf;
+    const hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 8000;
+    const g = actx.createGain(); env(g, t, .05, .002, .06);
+    src.connect(hp); hp.connect(g); g.connect(musicBus);
+    src.start(t, Math.random()); src.stop(t + .08);
+  }
+  function mKick(t) {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(45, t + .12);
+    env(g, t, .3, .004, .18);
+    o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + .2);
+  }
+
+  function setBus(bus, on, level) {
+    if (!actx) return;
+    const t = actx.currentTime;
+    bus.gain.cancelScheduledValues(t);
+    bus.gain.setTargetAtTime(on ? level : 0, t, .05);
+  }
+  sfxBtn.addEventListener('click', () => {
+    sfxMuted = !sfxMuted;
+    store.set('rbc-sfx-muted', sfxMuted ? '1' : '0');
+    renderMute(); initAudio(); setBus(sfxBus, !sfxMuted, 1);
+    if (!sfxMuted) sfx.bell();
+  });
+  musicBtn.addEventListener('click', () => {
+    musicMuted = !musicMuted;
+    store.set('rbc-music-muted', musicMuted ? '1' : '0');
+    renderMute(); initAudio(); setBus(musicBus, !musicMuted, .42);
   });
   function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
@@ -847,7 +1268,7 @@
   }
 
   function resetBoard() {
-    holes.forEach(h => { clearTimeout(h.timer); h.up = h.hit = false; h.el.className = 'hole'; });
+    holes.forEach(h => { clearTimeout(h.timer); clearInterval(h.tick); h.up = h.hit = false; h.el.className = 'hole'; h.el.style.animationDelay = ''; });
   }
 
   function renderBest() {
@@ -857,8 +1278,12 @@
   renderBest();
 
   function startGame() {
+    // 버튼 터치(사용자 동작) 안에서 오디오를 깨워야 휴대폰에서도 소리가 남
     initAudio();
-    clearTimeout(cdTimer); clearTimeout(spawnTimer); cancelAnimationFrame(rafId);
+    music.start();
+    clearTimeout(cdTimer); clearTimeout(spawnTimer); clearTimeout(bombTimer); cancelAnimationFrame(rafId);
+    appEl.classList.remove('quake');
+    boomFx.classList.remove('show');
     score = 0; combo = 0; maxCombo = 0; cartsUsed = 0; stage = 0; turndown = false; lastBeep = 0;
     playing = false;
     document.body.classList.remove('turndown');
@@ -927,8 +1352,10 @@
         stageChip.textContent = '🌙 턴다운 ×2';
         announce('🌙 TURNDOWN TIME', '마지막 5초 · 점수 2배!');
         sfx.night();
+        music.setFast(true);
       } else {
         stageChip.textContent = `${HOME_STAGES[stage].icon} ${HOME_STAGES[stage].name}`;
+        music.setFast(false);
       }
     }
     if (td && sec <= 3 && sec !== lastBeep && sec > 0) { lastBeep = sec; sfx.beep(false); }
@@ -953,11 +1380,12 @@
   function pickType() {
     const elapsed = (performance.now() - startAt) / 1000;
     if (cartsUsed < MAX_CARTS && elapsed > 4 && Math.random() < .07) return 'cart';
-    const w = pace().w, total = w[0] + w[1] + w[2];
-    let r = Math.random() * total;
-    if ((r -= w[0]) < 0) return 'heart';
-    if ((r -= w[1]) < 0) return 'vip';
-    return 'bad';
+    const w = pace().w.slice();
+    // 폭탄은 시작 3초 뒤부터, 한 번에 하나만
+    if (elapsed < 3 || holes.some(h => h.up && h.type === 'bomb')) w[4] = 0;
+    let r = Math.random() * w.reduce((a, b) => a + b, 0);
+    for (let k = 0; k < w.length; k++) if ((r -= w[k]) < 0) return WEIGHTED[k];
+    return 'heart';
   }
 
   function spawn() {
@@ -972,12 +1400,14 @@
     void h.el.offsetWidth;
     h.el.classList.add('up');
     const base = pace().stay + Math.random() * 250;
-    const stay = type === 'vip' ? base * .55 : type === 'bad' ? base * 1.1 : type === 'cart' ? base * .9 : base;
+    const stay = type === 'vip' ? base * .55 : type === 'bad' ? base * 1.1 : type === 'cart' ? base * .9 : type === 'bomb' ? base * 1.15 : base;
     h.timer = setTimeout(() => hide(h), stay);
+    if (type === 'bomb') { sfx.tick(); h.tick = setInterval(sfx.tick, 300); }
   }
 
   function hide(h) {
     clearTimeout(h.timer);
+    clearInterval(h.tick);
     h.up = false; h.hit = false;
     h.el.classList.remove('up', 'hit');
   }
@@ -1031,9 +1461,88 @@
       popup(h.el, '+3초', 'time');
       burst(h.el, ['🧺', '⏱️', '✨']);
       sfx.cart(); vib([20, 20]);
+    } else if (h.type === 'black') {
+      combo = 0;
+      score = Math.max(0, score - 3);
+      popup(h.el, '-3', 'bad');
+      burst(h.el, ['💢', '📢', '💢', '😤']);
+      sfx.siren(); vib([90, 40, 90, 40, 180]);
+      restartAnim($('redFlash'));
+      restartAnim($('complain'));
+      board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
+      bumpScore();
+    } else if (h.type === 'bomb') {
+      explode(h);
+      return;
     }
     renderCombo();
     h.timer = setTimeout(() => hide(h), 260);
+  }
+
+  // ---------- 폭탄 가방: 즉시 게임 오버 ----------
+  const appEl = document.querySelector('.app');
+  const boomFx = $('boomFx');
+  let bombTimer = 0;
+  (function buildBoomFx() {
+    const pts = (R, r, n) => Array.from({ length: n * 2 }, (_, k) => {
+      const a = (Math.PI * k) / n - Math.PI / 2, rad = k % 2 ? r : R * (0.9 + (k % 4 === 0 ? .1 : 0));
+      return `${(Math.cos(a) * rad).toFixed(1)},${(Math.sin(a) * rad).toFixed(1)}`;
+    }).join(' ');
+    let puffs = '';
+    for (let k = 0; k < 10; k++) {
+      const a = (Math.PI * 2 * k) / 10;
+      puffs += `<div class="puff" style="--dx:${Math.cos(a) * 150}px;--dy:${Math.sin(a) * 150}px;--s:${1 + (k % 3) * .3};animation-delay:${(k % 3) * .04}s"></div>`;
+    }
+    const bits = ['⭐', '💫', '✨', '🌟', '⭐', '💫', '✨', '🎈'];
+    bits.forEach((b, k) => {
+      const a = (Math.PI * 2 * k) / bits.length + .3;
+      puffs += `<div class="bit" style="--dx:${Math.cos(a) * 190}px;--dy:${Math.sin(a) * 190}px;--s:1">${b}</div>`;
+    });
+    boomFx.innerHTML = puffs + `<svg class="burst" viewBox="-130 -130 260 260">
+      <polygon points="${pts(125, 78, 14)}" fill="#ffd23f" stroke="#0f1d3d" stroke-width="6" stroke-linejoin="round"/>
+      <polygon points="${pts(88, 56, 11)}" fill="#ff8a3d" stroke="#0f1d3d" stroke-width="4" stroke-linejoin="round"/>
+      <text x="0" y="20" text-anchor="middle" font-size="58" font-weight="900" fill="#fff" stroke="#0f1d3d" stroke-width="5" paint-order="stroke" font-family="'Apple SD Gothic Neo','Malgun Gothic',sans-serif">쾅!</text>
+    </svg>`;
+  })();
+  $('dizzyChar').innerHTML = SVG.heart();
+
+  function explode(h) {
+    playing = false;
+    cancelAnimationFrame(rafId);
+    clearTimeout(spawnTimer);
+    holes.forEach(x => { clearTimeout(x.timer); clearInterval(x.tick); });
+    music.stop();
+    sfx.boom();
+    vib([700, 120, 500, 120, 900]);
+
+    const ar = appEl.getBoundingClientRect(), r = h.el.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    boomFx.style.left = (cx - ar.left) + 'px';
+    boomFx.style.top = (cy - ar.top) + 'px';
+    restartAnim(boomFx);
+    restartAnim($('whiteFlash'));
+    appEl.classList.remove('quake'); void appEl.offsetWidth; appEl.classList.add('quake');
+
+    // 객실 문들이 폭발 지점에서 바깥으로 날아감
+    holes.forEach(x => {
+      const b = x.el.getBoundingClientRect();
+      let dx = b.left + b.width / 2 - cx, dy = b.top + b.height / 2 - cy;
+      if (x === h) { dx = (Math.random() - .5) * 60; dy = -100; }
+      const len = Math.hypot(dx, dy) || 1, dist = 420 + Math.random() * 220;
+      x.el.style.setProperty('--tx', (dx / len * dist) + 'px');
+      x.el.style.setProperty('--ty', (dy / len * dist - 180) + 'px');
+      x.el.style.setProperty('--rot', ((Math.random() < .5 ? -1 : 1) * (360 + Math.random() * 540)) + 'deg');
+      x.el.style.animationDelay = (x === h ? 0 : .05 + len / 3000) + 's';
+      x.el.classList.add('fly');
+    });
+
+    bombTimer = setTimeout(() => {
+      boomFx.classList.remove('show');
+      document.body.classList.remove('turndown');
+      resetBoard();
+      $('boomScore').textContent = `이번 판 점수 ${score}점은 기록되지 않았어요.`;
+      show('screen-boom');
+    }, 1800);
   }
 
   function miss(el) {
@@ -1076,6 +1585,7 @@
     timeEl.textContent = '0';
     timebar.style.transform = 'scaleX(0)';
     resetBoard();
+    music.stop();
     sfx.end();
 
     const prevBest = +store.get('rbc-best') || 0;
@@ -1114,6 +1624,7 @@
 
   $('startBtn').addEventListener('click', startGame);
   $('retryBtn').addEventListener('click', startGame);
+  $('boomRetryBtn').addEventListener('click', startGame);
 
   // 다른 앱으로 전환 등으로 화면이 숨겨지면 게임을 끝까지 흘려보내지 않도록 시작 화면으로
   document.addEventListener('visibilitychange', () => {
@@ -1124,6 +1635,7 @@
       resetBoard();
       document.body.classList.remove('turndown');
       setBodyStage(0);
+      music.stop(true);
       show('screen-start');
     }
   });
